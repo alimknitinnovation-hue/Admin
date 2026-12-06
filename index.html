@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AK R&amp;D Admin">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/admin-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>ALIM KNIT (BD) LTD. — Textile R&amp;D Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,47 +18,56 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style id="printPageRule">@page{size:A4 portrait;margin:8mm}</style>
 <style>
 :root{
-  --bg:#f3f5f8;
+  --bg:#f8fafc;
   --surface:#ffffff;
-  --surface-2:#f8fafc;
+  --surface-2:#f1f5f9;
   --ink:#0f172a;
   --ink-2:#334155;
   --mute:#64748b;
   --line:#e2e8f0;
   --line-strong:#cbd5e1;
   --brand:#0f172a;
-  --accent:#059669;
-  --accent-hover:#047857;
-  --accent-soft:#ecfdf5;
-  --accent-ink:#047857;
-  --info:#0369a1;
-  --info-bg:#e0f2fe;
-  --ok:#047857;
-  --ok-bg:#d1fae5;
-  --warn:#92400e;
-  --warn-bg:#fef3c7;
+  --accent:#0d9488;
+  --accent-hover:#0f766e;
+  --accent-soft:#f0fdfa;
+  --accent-ink:#0f766e;
+  --accent-l:#f0fdfa;
+  --accent-d:#0f766e;
+  --info:#0284c7;
+  --info-bg:#f0f9ff;
+  --ok:#059669;
+  --ok-bg:#ecfdf5;
+  --warn:#b45309;
+  --warn-bg:#fffbeb;
   --bad:#be123c;
-  --bad-bg:#ffe4e6;
-  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
-  --shadow-md:0 6px 20px rgba(15,23,42,.07);
-  --shadow-lg:0 20px 45px -15px rgba(15,23,42,.18),0 4px 12px -2px rgba(15,23,42,.05);
-  --radius:16px;
+  --bad-bg:#fff1f2;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 6px 20px rgba(15,23,42,.06);
+  --shadow-lg:0 22px 45px -15px rgba(15,23,42,.16),0 4px 12px -2px rgba(15,23,42,.04);
+  --radius:14px;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Inter","Noto Sans Bengali",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Inter","Noto Sans Bengali",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100vw}
 h1,h2,h3,h4,.brand-title{font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif}
 .num,.mono{font-family:"JetBrains Mono","Inter",monospace;font-variant-numeric:tabular-nums}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+dialog[open]{animation:dlgIn .2s var(--ease)}
+.filter-active{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important}
 
 /* Buttons & Inputs */
 button.b{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:8px 13px;border:1px solid var(--line-strong);border-radius:12px;
+  padding:8px 13px;border:1px solid var(--line-strong);border-radius:11px;
   background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;
-  cursor:pointer;transition:all .15s ease;white-space:nowrap;box-shadow:var(--shadow-sm);
+  cursor:pointer;transition:all .18s var(--ease);white-space:nowrap;box-shadow:var(--shadow-sm);
 }
 button.b:hover{background:var(--surface-2);border-color:#94a3b8;transform:translateY(-1px)}
 button.b:active{transform:scale(.97)}
@@ -65,45 +81,56 @@ button.b.danger{color:var(--bad);border-color:#fecdd3;background:#fff}
 button.b.danger:hover{background:var(--bad-bg);border-color:#fda4af}
 button.b.ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink-2)}
 button.b.ghost:hover{background:var(--surface-2);color:var(--ink)}
-button.b.sm{padding:6px 10px;font-size:12px;border-radius:10px}
-button.b.icon{padding:7px;width:36px;height:36px}
+button.b.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+button.b.icon{padding:7px;width:34px;height:34px}
 
 input,select,textarea{
-  padding:9px 12px;border:1px solid var(--line-strong);border-radius:12px;
+  padding:8.5px 11px;border:1px solid var(--line-strong);border-radius:11px;
   font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);
   min-width:0;transition:border-color .15s,box-shadow .15s;
 }
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,148,136,.14)}
 input[readonly]{background:var(--surface-2);color:var(--mute);cursor:not-allowed}
 
 /* Layout */
 .wrap{max-width:1320px;margin:0 auto;padding:16px 20px 36px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow-sm);animation:fadeIn .22s var(--ease)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sp{justify-content:space-between}
 
-/* Top Navbar */
+/* Top Navbar (Ultra-slim Icon-first Header) */
 .topbar{
   position:sticky;top:0;z-index:30;
   background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);padding:11px 20px;
+  border-bottom:1px solid var(--line);padding:7px 16px;
+  transition:padding .22s var(--ease),box-shadow .22s var(--ease);
 }
-.topbar-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:11px}
+body.is-scrolled .topbar{padding:5px 14px;box-shadow:var(--shadow-md)}
+.topbar-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
 .logo{
-  width:40px;height:40px;border-radius:12px;
+  width:32px;height:32px;border-radius:9px;
   background:var(--brand);color:#fff;
   display:inline-flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:15px;letter-spacing:-.5px;flex-shrink:0;
-  box-shadow:var(--shadow-sm);
+  font-weight:800;font-size:12.5px;letter-spacing:-.5px;flex-shrink:0;
 }
-.brand-title{font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
-.brand-sub{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:1px}
-.nav-pills{display:inline-flex;background:#f1f5f9;padding:4px;border-radius:12px;border:1px solid var(--line);gap:4px}
-.nav-pills button.b{border:0;box-shadow:none;background:transparent;padding:7px 14px;border-radius:9px;color:var(--mute)}
-.nav-pills button.b:hover{color:var(--ink);transform:none;background:rgba(255,255,255,.65)}
+.brand-title{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.15;white-space:nowrap}
+.nav-pills{display:inline-flex;background:var(--surface-2);padding:3px;border-radius:10px;border:1px solid var(--line);gap:3px}
+.nav-pills button.b{border:0;box-shadow:none;background:transparent;padding:5px 10px;border-radius:7px;color:var(--mute);font-size:12.5px}
+.nav-pills button.b:hover{color:var(--ink);transform:none;background:rgba(255,255,255,.7)}
 .nav-pills button.b.on{background:var(--brand);color:#fff;box-shadow:var(--shadow-sm)}
-.admin-badge{font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #a7f3d0;padding:2px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.notif-wrap{position:relative}
+.notif-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff}
+.notif-pop{
+  position:absolute;right:0;top:42px;width:min(90vw,320px);background:#fff;
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);
+  padding:10px 12px;z-index:60;animation:dlgIn .16s var(--ease);
+}
+.notif-pop h4{margin:0 0 8px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:7px 8px;border-radius:9px;background:var(--surface-2);margin-bottom:6px;font-size:12px;line-height:1.4}
+.notif-item:last-child{margin-bottom:0}
+.notif-item b{color:var(--ink);display:block}
+.notif-item span{color:var(--mute);font-size:11px}
 
 /* KPI Grid */
 .stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -111,13 +138,15 @@ input[readonly]{background:var(--surface-2);color:var(--mute);cursor:not-allowed
 .st{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:13px 15px;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transition:transform .18s var(--ease);
 }
+.st:hover{transform:translateY(-1px)}
 .st-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-.st-val{font-size:23px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
-.st.s-em .st-lbl{color:#059669}.st.s-em .st-val{color:#047857}
+.st-val{font-size:22px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.st.s-em .st-lbl{color:var(--accent)}.st.s-em .st-val{color:var(--accent-ink)}
 .st.s-amb .st-lbl{color:#d97706}.st.s-amb .st-val{color:#b45309}
 .st.s-sky .st-lbl{color:#0284c7}.st.s-sky .st-val{color:#0369a1}
-.st-ico{width:38px;height:38px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:19px;flex-shrink:0}
+.st-ico{width:36px;height:36px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:18px;flex-shrink:0}
 
 /* Banner & Multi-Parameter Filters */
 .banner-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
@@ -142,38 +171,38 @@ input[readonly]{background:var(--surface-2);color:var(--mute);cursor:not-allowed
 .dt-wrap input:not(.is-empty)+.dt-ph{display:none}
 .dt-clr{position:absolute;right:32px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 5px;font-size:15px;line-height:1;display:none}
 .dt-wrap input:not(.is-empty)~.dt-clr{display:inline-flex}
-.mob-filter-toggle{display:none}
+.mob-quick-bar{display:none}
 .toolbar-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px}
 
 /* Table */
 .sc{overflow-x:auto}
 .tbl-card{padding:0;overflow:hidden}
 table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface)}
-th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{background:var(--surface-2);color:var(--mute);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line-strong)}
 tbody tr{transition:background .12s}
 tbody tr:hover{background:#f8fafc}
 tbody tr:last-child td{border-bottom:0}
-.col-act{position:sticky;right:0;background:var(--surface);box-shadow:-6px 0 10px -6px rgba(15,23,42,.08)}
+.col-act{position:sticky;right:0;background:var(--surface);box-shadow:-6px 0 10px -6px rgba(15,23,42,.07)}
 th.col-act{background:var(--surface-2)}
 tbody tr:hover .col-act{background:#f8fafc}
-.thumb-wrap{width:50px;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#f8fafc;flex-shrink:0}
+.thumb-wrap{width:54px;height:36px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#f8fafc;flex-shrink:0}
 .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb-wrap svg{width:100%;height:100%;display:block}
 .ref-code{font-weight:700;color:var(--ink);font-size:13px;white-space:nowrap}
 .sub-text{font-size:11.5px;color:var(--mute);margin-top:2px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--info-bg);color:var(--info);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--info-bg);color:var(--info);white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.wa{background:var(--warn-bg);color:var(--warn)}
-.vis-pub{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
-.vis-priv{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:#fffbeb;color:#92400e;border:1px solid #fde68a}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:6px}.dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+.vis-pub{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink);border:1px solid #99f6e4}
+.vis-priv{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:6px}.dot.on{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
 .empty-state{padding:48px 16px;text-align:center;color:var(--mute)}
 .empty-state i{font-size:36px;color:#94a3b8;display:block;margin-bottom:8px}
 
 /* Login */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top right,#e0f2fe 0%,#f3f5f8 45%,#ecfdf5 100%)}
-.login-card{width:min(94vw,400px);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow-lg)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top right,#ccfbf1 0%,#f8fafc 45%,#e0f2fe 100%)}
+.login-card{width:min(94vw,400px);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow-lg)}
 .login-card h2{margin:14px 0 4px;font-size:21px;font-weight:800}
 .login-card p.sub{margin:0 0 20px;color:var(--mute);font-size:13px}
 .field{margin-bottom:14px}
@@ -183,9 +212,9 @@ tbody tr:hover .col-act{background:#f8fafc}
 .pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);cursor:pointer;padding:4px;font-size:17px}
 
 /* Dialogs */
-dialog{border:1px solid var(--line);border-radius:20px;padding:0;box-shadow:var(--shadow-lg);background:var(--surface);max-height:92vh;overflow:hidden}
-dialog::backdrop{background:rgba(15,23,42,.66);backdrop-filter:blur(4px)}
-.dlg-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2)}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;box-shadow:var(--shadow-lg);background:var(--surface);max-height:92vh;overflow:hidden}
+dialog::backdrop{background:rgba(15,23,42,.62);backdrop-filter:blur(4px)}
+.dlg-head{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2)}
 .dlg-head b{font-size:15px;font-weight:800}
 .dlg-body{padding:18px;overflow-y:auto;max-height:calc(92vh - 122px);-webkit-overflow-scrolling:touch}
 .dlg-foot{padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -194,53 +223,65 @@ dialog::backdrop{background:rgba(15,23,42,.66);backdrop-filter:blur(4px)}
 .form-grid .full{grid-column:1/-1}
 .form-grid label{display:block;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
 .form-grid input,.form-grid select{width:100%}
-.form-box{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
-.form-box.em{background:#ecfdf5;border-color:#a7f3d0}
+.form-box{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px}
+.form-box.em{background:var(--accent-soft);border-color:#99f6e4}
 .shrink-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .drive-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
 .vis-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatch-preview-box{margin-top:8px;width:192px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--line-strong);background:#fff;position:relative}
+.swatch-preview-box img{width:100%;height:100%;object-fit:cover;display:block}
+.swatch-preview-tag{position:absolute;left:6px;bottom:6px;background:rgba(15,23,42,.75);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+
+/* WhatsApp-Style Cropper & Camera Modal */
+#cropDlg,#camDlg,#impDlg{width:min(96vw,680px)}
+.crop-stage{position:relative;background:#090d16;border-radius:14px;overflow:hidden;height:360px;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none;cursor:grab}
+.crop-stage:active{cursor:grabbing}
+.crop-stage canvas{display:block;width:100%;height:100%}
+.crop-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.cam-stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/10}
+.cam-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-frame-guide{position:absolute;inset:8% 8%;border:2px dashed rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.42);pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.cam-frame-guide span{background:rgba(15,23,42,.78);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
 
 /* Reference Spec Card Dialog (#vd) */
-#vd{border:0;background:transparent;width:min(96vw,600px);overflow:visible}
+#vd{border:0;background:transparent;width:min(96vw,620px);overflow:visible}
 .vd-shell{display:flex;flex-direction:column;max-height:93vh}
 .vd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:0 4px}
-.vd-scroll{overflow-y:auto;max-height:calc(93vh - 48px);border-radius:26px;-webkit-overflow-scrolling:touch}
-.ref-card{background:#fff;border-radius:26px;padding:24px 26px;box-shadow:var(--shadow-lg);border:1px solid #f1f5f9;color:var(--ink)}
+.vd-scroll{overflow-y:auto;max-height:calc(93vh - 48px);border-radius:22px;-webkit-overflow-scrolling:touch}
+.ref-card{background:#fff;border-radius:22px;padding:22px 24px;box-shadow:var(--shadow-lg);border:1px solid #f1f5f9;color:var(--ink)}
 .ref-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ref-kicker{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1e293b}
-.ref-code{margin:8px 0 0;font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
-.ref-sub{margin:3px 0 0;font-size:13px;color:var(--mute)}
-.ref-visual{margin-top:16px;position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(226,232,240,.9);background:#f1f5f9;aspect-ratio:16/10;cursor:zoom-in}
+.ref-kicker{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#334155}
+.ref-code{margin:6px 0 0;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.ref-sub{margin:3px 0 0;font-size:12.5px;color:var(--mute)}
+.ref-visual{margin-top:14px;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#f8fafc;aspect-ratio:16/10;cursor:zoom-in}
 .ref-visual img,.ref-visual svg{width:100%;height:100%;object-fit:cover;display:block}
-.ref-wm{position:absolute;left:12px;bottom:12px;background:rgba(15,23,42,.78);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;letter-spacing:.2px}
-.ref-fs-hint{position:absolute;top:12px;right:12px;background:rgba(15,23,42,.7);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
-.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
-.th img{width:100%;height:54px;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all .15s}
-.th img.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(5,150,105,.22)}
-.ref-sec-h{margin:22px 0 10px;font-size:16px;font-weight:800;color:var(--ink)}
-.ref-tbl-head{display:grid;grid-template-columns:46% 54%;padding-bottom:9px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:#1e293b}
-.ref-tbl-rows .ref-row{display:grid;grid-template-columns:46% 54%;gap:8px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px}
+.ref-wm{position:absolute;left:10px;bottom:10px;background:rgba(15,23,42,.78);color:#fff;font-size:11.5px;font-weight:600;padding:3px 11px;border-radius:99px;letter-spacing:.2px}
+.ref-fs-hint{position:absolute;top:10px;right:10px;background:rgba(15,23,42,.7);color:#fff;font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.ref-dl-pill{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.94);color:var(--ink);border:1px solid var(--line-strong);font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.12);transition:all .15s}
+.ref-dl-pill:hover{background:#fff;transform:translateY(-1px)}
+.ref-sec-h{margin:18px 0 8px;font-size:15px;font-weight:800;color:var(--ink)}
+.ref-tbl-head{display:grid;grid-template-columns:44% 56%;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:#334155}
+.ref-tbl-rows .ref-row{display:grid;grid-template-columns:44% 56%;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
 .ref-tbl-rows .ref-row:last-child{border-bottom:0}
-.ref-tbl-rows .ref-k{color:#475569;font-weight:500}
+.ref-tbl-rows .ref-k{color:#64748b;font-weight:500}
 .ref-tbl-rows .ref-v{color:var(--ink);font-weight:600;word-break:break-word}
 
-/* Attached Documents Preview Card (Screenshot Style) */
-.ref-docs-wrap{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+/* Bottom Attached Documents */
+.ref-docs-wrap{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .ref-docs-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.ref-docs-hd h4{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
+.ref-docs-hd h4{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
 .ref-docs-brand{font-size:11px;font-weight:600;color:#94a3b8;letter-spacing:.03em;text-transform:uppercase}
-.ref-doc-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s;break-inside:avoid}
+.ref-doc-card{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,background .15s}
 .ref-doc-card:hover{background:#f1f5f9;border-color:#cbd5e1}
 .ref-doc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .ref-doc-left{display:flex;align-items:center;gap:7px;min-width:0}
 .ref-doc-name{font-size:12.5px;font-weight:600;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ref-doc-acts{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.ref-doc-dl{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:#0284c7;cursor:pointer;text-decoration:none}
+.ref-doc-dl{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--info);cursor:pointer;text-decoration:none}
 .ref-doc-dl:hover{text-decoration:underline}
-.ref-doc-preview{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:8px;text-align:center;overflow:hidden}
-.ref-doc-preview img{max-width:100%;max-height:330px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;border-radius:6px}
-.ref-ft{margin-top:18px;padding-top:12px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#94a3b8;flex-wrap:wrap}
-.img-tools{display:flex;gap:6px;flex-wrap:wrap;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;box-shadow:var(--shadow-sm)}
+.ref-doc-preview{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;overflow:hidden}
+.ref-doc-preview img,.ref-doc-preview canvas{max-width:100%;max-height:360px;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;border-radius:6px}
+.ref-ft{margin-top:16px;padding-top:10px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#94a3b8;flex-wrap:wrap}
 
 /* Full-Screen Lightbox */
 dialog.lightbox{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(2,6,23,.95);display:none;flex-direction:column;color:#fff}
@@ -248,12 +289,13 @@ dialog.lightbox[open]{display:flex}
 dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
 .lb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #1e293b;color:#fff}
 .lb-stage{flex:1;overflow:auto;padding:18px;display:flex;align-items:flex-start;justify-content:center}
-.lb-content{max-width:1000px;width:100%;margin:auto;display:flex;align-items:center;justify-content:center;transition:transform .2s ease}
-.lb-content.zoomed{transform:scale(1.28)}
-.lb-content img{max-height:82vh;max-width:100%;border-radius:14px;border:1px solid #334155;box-shadow:0 25px 50px rgba(0,0,0,.5);object-fit:contain}
+.lb-content{max-width:1000px;width:100%;margin:auto;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;transition:width .2s ease}
+.lb-content.zoomed{max-width:none;width:140%}
+.lb-content img,.lb-content canvas{max-height:82vh;max-width:100%;border-radius:12px;border:1px solid #334155;box-shadow:0 25px 50px rgba(0,0,0,.5);object-fit:contain;background:#fff}
+.lb-content.zoomed img,.lb-content.zoomed canvas{max-height:none}
 
 /* Chips & Settings */
-.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:600}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;font-size:12px;font-weight:600}
 .chip button{border:0;background:none;cursor:pointer;color:var(--bad);font-weight:700;padding:0 2px;font-size:14px;line-height:1}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 @media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
@@ -261,7 +303,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
 /* Toast */
 #toast{position:fixed;right:16px;bottom:16px;max-width:min(92vw,420px);background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;display:none;z-index:9999;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.12)}
 
-/* Export Stage & Print Mount */
+/* Export Stage & Print Engine (Page 1 = Swatch + Data, Page 2+ = A4 Auto-Ratio Docs) */
 #exportStage{position:fixed;left:-20000px;top:0;z-index:-1;background:#fff}
 #printMount{display:none}
 @media print{
@@ -274,71 +316,91 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   .print-page:last-child{page-break-after:auto;break-after:auto}
 }
 
-.exp-single-wrap{background:#ffffff;padding:18px 22px;color:var(--ink);font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif;box-sizing:border-box}
-.exp-single-card{background:#fff;border:1px solid #e2e8f0;border-radius:26px;padding:24px 26px}
-.exp-mini-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #e2e8f0}
+.exp-a4-page{background:#ffffff;color:var(--ink);font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+.exp-single-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px 24px;flex:1;display:flex;flex-direction:column}
+.exp-mini-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #e2e8f0}
 .exp-mini-brand{display:flex;align-items:center;gap:9px}
-.exp-logo{width:32px;height:32px;border-radius:9px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
-.exp-co{font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.2}
-.exp-addr{font-size:10.5px;color:#64748b}
+.exp-logo{width:28px;height:28px;border-radius:7px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.exp-co{font-size:12.5px;font-weight:800;color:#0f172a;line-height:1.2}
+.exp-addr{font-size:10px;color:#64748b}
 .exp-doc-right{text-align:right}
-.exp-doc-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#059669}
-.exp-doc-dt{font-size:10.5px;color:#64748b;margin-top:1px}
+.exp-doc-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.exp-doc-dt{font-size:10px;color:#64748b;margin-top:1px}
+.exp-doc-a4-box{flex:1;display:flex;align-items:center;justify-content:center;background:#fafbfc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;overflow:hidden;min-height:860px}
+.exp-doc-a4-box img{max-width:100%;max-height:850px;width:auto;height:auto;object-fit:contain;display:block;border-radius:6px}
 .exp-sheet{background:#fff;color:#0f172a;font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif;box-sizing:border-box}
 .exp-reg-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
 .exp-reg-tbl th{background:#0f172a;color:#fff;padding:7px 6px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.03em;border:1px solid #0f172a}
 .exp-reg-tbl td{padding:6px;border:1px solid #cbd5e1;vertical-align:top;color:#0f172a}
 .exp-reg-tbl tr:nth-child(even) td{background:#f8fafc}
-.exp-ft{display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;margin-top:14px;padding-top:8px;font-size:10.5px;color:#64748b}
+.exp-ft{display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;margin-top:auto;padding-top:8px;font-size:10px;color:#64748b}
 
-/* ==================== MOBILE-FIRST ENHANCEMENTS ==================== */
+/* ==================== MOBILE-FIRST & SCROLL COMPACT MODE ==================== */
 @media(max-width:1100px){
   .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:768px){
-  /* Responsive Admin Table -> Mobile Cards */
   .tbl-card{background:transparent;border:0;box-shadow:none;overflow:visible}
   #tbl,#tbl thead,#tbl tbody,#tbl th,#tbl td,#tbl tr{display:block;width:100%}
   #tbl{background:transparent}
   #tbl thead{display:none}
   #tbl tbody tr{
-    background:var(--surface);border:1px solid var(--line);border-radius:18px;
-    padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow-sm);
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);
   }
   #tbl tbody tr:hover{background:var(--surface)}
-  #tbl td{padding:6px 0;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right}
-  #tbl td:first-child{padding-top:2px;padding-bottom:10px;border-bottom:1px solid var(--line);text-align:left;display:block}
-  #tbl td[data-lbl]::before{content:attr(data-lbl);font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;flex-shrink:0}
-  #tbl td.col-act{position:static;box-shadow:none;background:transparent!important;border-bottom:0;padding-top:10px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;text-align:center}
-  #tbl td.col-act button.b{width:100%;min-height:38px;justify-content:center}
+  #tbl td{padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right}
+  #tbl td:first-child{padding-top:2px;padding-bottom:9px;border-bottom:1px solid var(--line);text-align:left;display:block}
+  #tbl td[data-lbl]::before{content:attr(data-lbl);font-size:10.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;flex-shrink:0}
+  #tbl td.col-act{position:static;box-shadow:none;background:transparent!important;border-bottom:0;padding-top:9px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;text-align:center}
+  #tbl td.col-act button.b{width:100%;min-height:36px;justify-content:center}
   #tbl td.empty-td{display:block;text-align:center;border-bottom:0}
   #tbl td.empty-td::before{display:none}
   .sub-text{max-width:none;white-space:normal}
 }
 @media(max-width:640px){
-  .wrap{padding:12px 12px 28px}
-  .topbar{padding:10px 12px}
-  .brand-title{font-size:14.5px}
+  .wrap{padding:10px 10px 26px}
+  .topbar{padding:6px 10px}
+  .topbar .brand-title{display:none}
+  .topbar button.b.icon{width:31px;height:31px;padding:5px}
+  .topbar .nav-pills button.b.icon{width:30px;height:28px;padding:4px}
+  .notif-pop{position:fixed;left:12px;right:12px;top:48px;width:calc(100vw - 24px);max-width:calc(100vw - 24px);z-index:80}
+  .brand-title{font-size:14px}
   .brand-sub{font-size:11px}
+  /* Compact Shrunk Header on Scroll */
+  body.is-scrolled .topbar{padding:5px 10px}
+  body.is-scrolled .topbar .logo{width:28px;height:28px;font-size:11px;border-radius:8px}
+  body.is-scrolled .topbar .brand-sub{display:none}
+  body.is-scrolled .topbar .brand-title{font-size:13px}
+  body.is-scrolled .topbar .admin-badge{display:none}
+  body.is-scrolled .topbar button.b{min-height:30px;padding:4px 8px;font-size:11.5px}
+
   .nav-pills{flex:1;justify-content:center}
-  .nav-pills button.b{flex:1;padding:7px 8px;font-size:12px}
-  .stg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
-  .st{padding:11px 12px;border-radius:14px}
-  .st-val{font-size:19px}
-  .st-ico{width:32px;height:32px;font-size:16px}
-  .card{padding:13px 13px;border-radius:16px}
+  .nav-pills button.b{flex:1;padding:6px 8px;font-size:12px}
+  .stg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .st{padding:9px 11px;border-radius:12px}
+  .st-lbl{font-size:10px}
+  .st-val{font-size:17px}
+  .st-ico{width:30px;height:30px;font-size:15px}
+  .card{padding:11px 12px;border-radius:14px;margin-bottom:10px}
+  .banner-row h2{font-size:16px!important}
+  .banner-row p{font-size:11.5px!important}
   .banner-row .row{width:100%}
-  .banner-row .row button.b{flex:1}
-  .toolbar-bar{padding:11px 12px}
+  .banner-row .row button.b{flex:1;font-size:12px;padding:7px 8px}
+
+  /* Compact Quick Trigger Bar for Search, Filters & Tools on Mobile */
+  .mob-quick-bar{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+  .mob-quick-bar button.b{flex:1;min-height:38px;font-size:12px}
+  .mob-panel-hidden{display:none!important}
+
+  .toolbar-bar{padding:10px}
   .toolbar-bar .row{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .toolbar-bar button.b{width:100%;padding:7px 6px;font-size:11.5px}
-  input,select,textarea{font-size:16px;min-height:42px}
-  .dt-ph{font-size:15px}
-  button.b{min-height:40px}
-  button.b.sm{min-height:36px}
-  .mob-filter-toggle{display:inline-flex;width:100%;justify-content:space-between}
-  .filter-grid.mob-collapsed{display:none}
-  .filter-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  input,select,textarea{font-size:16px;min-height:40px}
+  .dt-ph{font-size:14.5px}
+  button.b{min-height:38px}
+  button.b.sm{min-height:34px}
+  .filter-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   .fg-span2{grid-column:1/-1}
   .form-grid{grid-template-columns:1fr}
   .form-grid .span2{grid-column:1/-1}
@@ -346,19 +408,17 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   .drive-grid,.vis-grid{grid-template-columns:1fr}
   #vd{width:98vw;max-width:98vw;max-height:96vh}
   .vd-shell{max-height:95vh}
-  .vd-scroll{max-height:calc(95vh - 52px);border-radius:20px}
+  .vd-scroll{max-height:calc(95vh - 52px);border-radius:18px}
   .vd-bar{padding:0 2px;gap:6px}
   #vdTitle{display:none}
   .vd-bar .row{width:100%;justify-content:space-between}
   .vd-bar .row button.b{flex:1;padding:7px 8px}
   .vd-bar .row button.b.icon{flex:0 0 38px}
-  .ref-card{padding:18px 15px;border-radius:20px}
-  .ref-code{font-size:23px}
+  .ref-card{padding:16px 14px;border-radius:18px}
+  .ref-code{font-size:22px}
   .ref-tbl-head,.ref-tbl-rows .ref-row{grid-template-columns:44% 56%;font-size:12.5px}
-  .ref-doc-preview img{max-height:240px}
-  .img-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
-  .img-tools button.b{width:100%}
-  dialog#fd,dialog#ud{width:96vw!important;max-height:94vh}
+  .ref-doc-preview img,.ref-doc-preview canvas{max-height:240px}
+  dialog#fd,dialog#ud,dialog#cropDlg,dialog#camDlg,dialog#impDlg{width:96vw!important;max-height:94vh}
 }
 </style>
 </head>
@@ -396,63 +456,67 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
     <div class="topbar-inner">
       <div class="brand">
         <span class="logo">AK</span>
-        <div>
-          <div class="row" style="gap:6px">
-            <span class="brand-title">ALIM KNIT (BD) LTD.</span>
-            <span class="admin-badge"><i class="ti ti-shield-check"></i>Admin</span>
-          </div>
-          <div class="brand-sub">Textile R&amp;D Database</div>
-        </div>
+        <span class="brand-title">ALIM KNIT</span>
       </div>
-      <div class="row" style="flex:1;justify-content:flex-end">
-        <div class="nav-pills">
-          <button class="b" id="tabF"><i class="ti ti-database"></i>Fabrics</button>
-          <button class="b" id="tabS"><i class="ti ti-settings"></i>Settings</button>
+      <div class="row" style="gap:6px;flex-wrap:nowrap">
+        <button type="button" class="b icon" id="topSearchBtn" title="Search &amp; Filters" aria-label="Search"><i class="ti ti-search"></i></button>
+        <div class="notif-wrap">
+          <button type="button" class="b icon" id="notifBtn" title="Notifications &amp; Activity" aria-label="Notifications"><i class="ti ti-bell"></i></button>
+          <span class="notif-badge" id="notifBadge" hidden>0</span>
+          <div class="notif-pop" id="notifPop" hidden>
+            <h4>
+              <span>Notifications</span>
+              <span class="row" style="gap:4px">
+                <button type="button" class="b ghost sm" id="notifClearAll" style="padding:2px 7px;font-size:11px;min-height:auto;color:var(--bad)">Clear All</button>
+                <button type="button" class="b ghost sm" id="notifClear" style="padding:2px 6px;font-size:11px;min-height:auto">Close</button>
+              </span>
+            </h4>
+            <div id="notifList"></div>
+          </div>
         </div>
-        <button class="b sm danger" id="out"><i class="ti ti-logout"></i>Logout</button>
+        <button type="button" class="b icon" id="openDriveTop" title="Open Google Drive Folder" aria-label="Drive Folder"><i class="ti ti-brand-google-drive"></i></button>
+        <div class="nav-pills">
+          <button class="b icon" id="tabF" title="Fabrics Database" aria-label="Fabrics"><i class="ti ti-database"></i></button>
+          <button class="b icon" id="tabS" title="Settings &amp; Backups" aria-label="Settings"><i class="ti ti-settings"></i></button>
+        </div>
+        <button type="button" class="b icon" id="installBtn" title="Install App on Device" aria-label="Install App" hidden><i class="ti ti-device-mobile-down"></i></button>
+        <button class="b icon accent" id="addTop" title="Add New Fabric" aria-label="Add Fabric"><i class="ti ti-plus"></i></button>
+        <button class="b icon danger" id="out" title="Logout" aria-label="Logout"><i class="ti ti-logout"></i></button>
       </div>
     </div>
   </header>
 
   <div class="wrap">
     <main id="vF">
-      <div class="card noprint">
-        <div class="banner-row">
-          <div>
-            <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;background:#0f172a;color:#fff;margin-bottom:5px">ADMIN CONTROL PANEL</span>
-            <h2 style="margin:0;font-size:20px;font-weight:800">Fabric R&amp;D Records &amp; Access Control</h2>
-            <p style="margin:3px 0 0;font-size:12.5px;color:var(--mute)">Manage fabric specs, swatches, documents, and Public vs. Specific Buyer access.</p>
-          </div>
-          <div class="row">
-            <button class="b sm" id="openDriveTop"><i class="ti ti-brand-google-drive"></i>Open Drive Folder</button>
-            <button class="b sm" id="goSettingsBtn"><i class="ti ti-adjustments-plus"></i>Lists &amp; Filters</button>
-            <button class="b accent" id="add"><i class="ti ti-plus"></i>Add Fabric</button>
-          </div>
-        </div>
-      </div>
-
       <div class="stg noprint">
         <div class="st"><div><div class="st-lbl">Total Fabrics</div><div class="st-val num" id="sTot">0</div></div><div class="st-ico"><i class="ti ti-layers-subtract"></i></div></div>
-        <div class="st s-em"><div><div class="st-lbl">Public Catalog</div><div class="st-val num" id="sPub">0</div></div><div class="st-ico"><i class="ti ti-world"></i></div></div>
+        <div class="st s-em"><div><div class="st-lbl">Public</div><div class="st-val num" id="sPub">0</div></div><div class="st-ico"><i class="ti ti-world"></i></div></div>
         <div class="st s-amb"><div><div class="st-lbl">Buyer Only</div><div class="st-val num" id="sPriv">0</div></div><div class="st-ico"><i class="ti ti-lock-access"></i></div></div>
         <div class="st s-sky"><div><div class="st-lbl">Completed</div><div class="st-val num" id="sDone">0</div></div><div class="st-ico"><i class="ti ti-circle-check"></i></div></div>
       </div>
 
-      <div class="card toolbar-bar noprint">
+      <!-- Mobile Compact Quick Controls (Search/Filters & Import/Export) -->
+      <div class="mob-quick-bar noprint">
+        <button type="button" class="b" id="mobSearchToggle"><i class="ti ti-search"></i>Search &amp; Filters <span id="mobFilterCount"></span></button>
+        <button type="button" class="b" id="mobToolsToggle"><i class="ti ti-printer"></i>Excel &amp; Print</button>
+      </div>
+
+      <div class="card toolbar-bar noprint mob-panel-hidden" id="toolsCard">
         <div class="row">
+          <button class="b sm accent" id="add"><i class="ti ti-plus"></i>Add Fabric</button>
           <button class="b sm" id="imp"><i class="ti ti-file-import"></i>Import</button>
           <button class="b sm" id="exp"><i class="ti ti-file-export"></i>Export</button>
           <button class="b sm" id="tpl"><i class="ti ti-file-download"></i>Template</button>
           <input id="file" type="file" accept=".xlsx,.xls" hidden>
         </div>
         <div class="row">
-          <button class="b sm" id="jpg"><i class="ti ti-photo"></i>Export JPG</button>
-          <button class="b sm" id="pdf"><i class="ti ti-file-type-pdf"></i>Export PDF</button>
-          <button class="b sm primary" id="prn"><i class="ti ti-printer"></i>Print</button>
+          <button class="b sm" id="jpg" title="Export JPG"><i class="ti ti-photo"></i>JPG</button>
+          <button class="b sm" id="pdf" title="Export PDF"><i class="ti ti-file-type-pdf"></i>PDF</button>
+          <button class="b sm primary" id="prn" title="Print Register"><i class="ti ti-printer"></i>Print</button>
         </div>
       </div>
 
-      <div class="card noprint">
+      <div class="card noprint mob-panel-hidden" id="filterCard">
         <div class="filter-head">
           <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">Search &amp; Filters</span>
           <div class="row">
@@ -461,17 +525,12 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
           </div>
         </div>
 
-        <button type="button" class="b sm mob-filter-toggle" id="mobFilterBtn">
-          <span><i class="ti ti-adjustments-horizontal"></i> Search &amp; Filters <span id="mobFilterCount"></span></span>
-          <i class="ti ti-chevron-down" id="mobFilterChev"></i>
-        </button>
-
-        <div class="filter-grid mob-collapsed" id="filterPanel">
+        <div class="filter-grid" id="filterPanel">
           <div class="fg-field fg-span2">
             <label for="q">Search (Code, Style, Batch, Yarn, Composition)</label>
             <div class="search-box">
               <i class="ti ti-search"></i>
-              <input id="q" placeholder="Search OD-2026, Style, Batch, 30/1...">
+              <input id="q" placeholder="Search OD-2026, Style, Batch, 30/1... (Press /)">
               <button type="button" class="search-clear" id="qClr" aria-label="Clear search"><i class="ti ti-x"></i></button>
             </div>
           </div>
@@ -522,6 +581,38 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
     </main>
 
     <section id="vS" hidden>
+      <!-- Backup & Restore Center (Local + Google Drive Auto/Manual) -->
+      <div class="card">
+        <div class="row sp" style="margin-bottom:12px">
+          <div>
+            <b style="font-size:15.5px">Database Backup &amp; Restore (Local &amp; Google Drive)</b>
+            <div style="font-size:12px;color:var(--mute)">
+              Auto-backs up once every month to Google Drive (<code>AK_RD_Backups</code>) and keeps the latest 6 backups (older ones are auto-deleted).
+            </div>
+          </div>
+          <div class="row">
+            <span class="admin-badge" id="bkCountBadge"><i class="ti ti-cloud-check"></i>0 / 6 Drive Backups</span>
+            <span class="pill" id="bkAutoMonthBadge">Auto: —</span>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px">
+          <button type="button" class="b accent sm" id="bkDriveNow"><i class="ti ti-cloud-upload"></i>Backup to Drive Now</button>
+          <button type="button" class="b sm" id="bkDriveListBtn"><i class="ti ti-refresh"></i>View / Refresh Drive Backups</button>
+          <button type="button" class="b sm" id="bkLocalExp"><i class="ti ti-download"></i>Export Local JSON</button>
+          <button type="button" class="b sm" id="bkLocalImp"><i class="ti ti-upload"></i>Import Local JSON</button>
+          <input type="file" id="bkLocalFile" accept=".json,application/json" hidden>
+        </div>
+
+        <div id="bkMsg" style="display:none;margin-bottom:10px;font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:10px"></div>
+        <div class="sc" id="bkDriveWrap" style="max-height:260px">
+          <table id="bkDriveTbl">
+            <thead><tr><th>Backup File</th><th>Type</th><th>Created</th><th>Size</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody><tr><td colspan="5" style="text-align:center;color:var(--mute);padding:16px">Click "View / Refresh Drive Backups" to load backup files from Google Drive.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="row sp" style="margin-bottom:12px">
           <div>
@@ -635,6 +726,83 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   </form>
 </dialog>
 
+<!-- WhatsApp-Style 16:10 Swatch Cropper Modal -->
+<dialog id="cropDlg">
+  <div class="dlg-head">
+    <b>Crop Main Swatch (16:10 Fixed Frame)</b>
+    <button type="button" class="b ghost icon" id="cropClose" aria-label="Close"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="dlg-body">
+    <div style="font-size:12px;color:var(--mute);margin-bottom:8px">
+      Drag the image to position and zoom. Only what appears inside the highlighted <b>16:10</b> box will be shown as the top Swatch image.
+    </div>
+    <div class="crop-stage" id="cropStage"><canvas id="cropCanvas"></canvas></div>
+    <div class="crop-controls">
+      <div class="row" style="flex:1;min-width:190px">
+        <i class="ti ti-zoom-out" style="color:var(--mute)"></i>
+        <input type="range" id="cropZoom" min="1" max="3.5" step="0.02" value="1" style="flex:1;padding:0;min-height:auto;border:0;box-shadow:none">
+        <i class="ti ti-zoom-in" style="color:var(--mute)"></i>
+      </div>
+      <div class="row">
+        <button type="button" class="b sm" id="cropRotate"><i class="ti ti-rotate-clockwise"></i>Rotate 90&deg;</button>
+        <button type="button" class="b sm" id="cropReset"><i class="ti ti-maximize"></i>Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span class="mono" style="font-size:11.5px;color:var(--mute)">Output: 1200 &times; 750 px (16:10)</span>
+    <div class="row">
+      <button type="button" class="b" id="cropCancel">Cancel</button>
+      <button type="button" class="b accent" id="cropApply"><i class="ti ti-crop"></i>Apply Swatch Crop</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Live Camera Viewfinder Modal with 16:10 Frame Guide -->
+<dialog id="camDlg">
+  <div class="dlg-head">
+    <b>Take Swatch Photo (16:10 Guide)</b>
+    <button type="button" class="b ghost icon" id="camClose" aria-label="Close"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="dlg-body">
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-frame-guide"><span>Align Fabric Swatch Inside Frame (16:10)</span></div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span style="font-size:12px;color:var(--mute)">After capture, you can fine-tune crop like WhatsApp.</span>
+    <div class="row">
+      <button type="button" class="b" id="camCancel">Cancel</button>
+      <button type="button" class="b accent" id="camSnap"><i class="ti ti-camera"></i>Capture Photo</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Excel Import Column Permission & Mapping Modal -->
+<dialog id="impDlg">
+  <div class="dlg-head">
+    <b>Excel Import &mdash; Column Permission &amp; Mapping</b>
+    <button type="button" class="b ghost icon" id="impClose" aria-label="Close"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="dlg-body">
+    <div id="impSummary" style="font-size:12.5px;margin-bottom:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-weight:600"></div>
+    <label class="row" style="font-size:12.5px;font-weight:600;margin-bottom:10px;cursor:pointer">
+      <input type="checkbox" id="impRequireUpload" checked style="width:auto;min-height:auto"> Only import rows where Status = "upload"
+    </label>
+    <div class="sc" style="max-height:360px;border:1px solid var(--line);border-radius:12px">
+      <table id="impMapTbl"></table>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <span style="font-size:11.5px;color:var(--mute)">Uncheck any column you want to exclude before importing.</span>
+    <div class="row">
+      <button type="button" class="b" id="impCancel">Cancel</button>
+      <button type="button" class="b accent" id="impConfirm"><i class="ti ti-database-import"></i>Confirm &amp; Import</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- Staff / Buyer User Dialog -->
 <dialog id="ud" style="width:min(94vw,460px)">
   <form method="dialog" id="uf">
@@ -708,6 +876,10 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
 const cfg={apiKey:"AIzaSyBmTUyAU6G3OADmoBkFLwDg7wXJHIW-SNs",authDomain:"alim-knit-bd-ltd.firebaseapp.com",projectId:"alim-knit-bd-ltd",storageBucket:"alim-knit-bd-ltd.firebasestorage.app",messagingSenderId:"697316766719",appId:"1:697316766719:web:d2fb434b6cab388e89edca"};
 const ADMINS=["fund.sarder@gmail.com","alimknitinnovation@gmail.com"];
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(cfg,"sec"));
@@ -725,6 +897,7 @@ const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const safeName=s=>String(s||"export").replace(/[\\/:*?"<>|]+/g,"_").trim()||"export";
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",4500)};
 const fmt=t=>t?new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const fmtBytes=b=>b<1024?b+" B":(b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(2)+" MB");
 const live=t=>t&&Date.now()-t<150000;
 
 let lists={
@@ -736,6 +909,7 @@ let lists={
 let all=[],users=[],sess=[],page=0,started=false;
 const PER=50;
 const imgCache=new Map();
+const pdfPagesCache=new Map();
 
 function fmtShrink(r){
   const p=[r.l,r.w,r.sp].filter(x=>x!==undefined&&x!=="");
@@ -752,15 +926,21 @@ function parseIsoDate(raw){
     let y=dmy[3];if(y.length===2)y="20"+y;
     return `${y}-${m}-${d}`;
   }
+  if(/^\d{1,2}[\/\-][A-Za-z]{3}$/.test(s))return"";
   const dt=new Date(s);
-  if(!isNaN(dt.getTime()))return dt.toISOString().split("T")[0];
+  if(!isNaN(dt.getTime())){
+    const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,"0"),d=String(dt.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
   return"";
 }
 function formatDisplayDate(raw){
-  const iso=parseIsoDate(raw);
-  if(!iso)return raw||"Sample Record";
+  const s=String(raw||"").trim();
+  if(!s)return"";
+  const iso=parseIsoDate(s);
+  if(!iso)return s;
   const d=new Date(iso+"T00:00:00");
-  if(isNaN(d.getTime()))return raw;
+  if(isNaN(d.getTime()))return s;
   return d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
 }
 function statusClass(s){
@@ -771,11 +951,27 @@ function statusClass(s){
 }
 const badge=(s,dash=false)=>s?`<span class="pill ${statusClass(s)}">${e(s)}</span>`:(dash?"<span style='color:var(--mute)'>—</span>":"");
 
+// Mobile Scroll Compact Header + Toggle Panels
+window.addEventListener("scroll",()=>{
+  const y=window.scrollY;
+  if(y>44)document.body.classList.add("is-scrolled");
+  else if(y<18)document.body.classList.remove("is-scrolled");
+},{passive:true});
+
+$("#mobSearchToggle").onclick=()=>{
+  const fc=$("#filterCard");
+  const isHidden=fc.classList.toggle("mob-panel-hidden");
+  if(!isHidden)$("#q")?.focus();
+};
+$("#mobToolsToggle").onclick=()=>{
+  $("#toolsCard").classList.toggle("mob-panel-hidden");
+};
+
 let svgSeq=0;
 function generateTechnicalKnitSketchSVG(r,forExport=false){
   const uid=++svgSeq;
   const type=(r.category||r.fabrication||"").toLowerCase();
-  const tint=r.swatchColor||"#c87db8";
+  const tint=r.swatchColor||"#0d9488";
   const yarn=r.yarn||"-",gsm=r.gsm||"-",gauge=r.gauge||"-",sl=r.sl||"-";
   let structureLabel="SINGLE JERSEY — PLAIN KNIT LOOP DIAGRAM";
   let loopPaths="";
@@ -864,13 +1060,7 @@ function svgToPngDataUrl(svgStr,w=920,h=440){
   });
 }
 
-// Mobile Filter Collapse Toggle
-$("#mobFilterBtn").onclick=()=>{
-  const p=$("#filterPanel"),collapsed=p.classList.toggle("mob-collapsed");
-  $("#mobFilterChev").className=collapsed?"ti ti-chevron-down":"ti ti-chevron-up";
-};
-
-// Login
+// Login & Auth
 $("#pwToggle").onclick=()=>{const p=$("#pw");const show=p.type==="password";p.type=show?"text":"password";$("#pwToggle i").className=show?"ti ti-eye-off":"ti ti-eye"};
 $("#loginForm").onsubmit=async ev=>{
   ev.preventDefault();$("#lerr").textContent="";
@@ -881,32 +1071,112 @@ $("#loginForm").onsubmit=async ev=>{
 };
 $("#out").onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,u=>{
+onAuthStateChanged(auth,async u=>{
   const ok=u&&ADMINS.includes((u.email||"").toLowerCase());
   if(u&&!ok){toast("Admin access only.");signOut(auth)}
   $("#login").hidden=!!ok;$("#app").hidden=!ok;
   if(ok&&!started){
-    started=true;loadFabrics();loadDrive();
-    onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));drawUsers()});
-    onSnapshot(query(collection(db,"sessions"),orderBy("start","desc"),limit(50)),s=>{sess=s.docs.map(d=>d.data());drawSess()});
+    started=true;
+    await Promise.all([loadFabrics(),loadDrive()]);
+    checkMonthlyAutoBackup();
+    renderNotifications();
+    onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));drawUsers();renderNotifications()});
+    onSnapshot(query(collection(db,"sessions"),orderBy("start","desc"),limit(50)),s=>{sess=s.docs.map(d=>d.data());drawSess();renderNotifications()});
     setInterval(()=>{drawUsers();drawSess()},30000);
   }
   if(!ok)started=false;
 });
 
-// Tabs
-const view=v=>{$("#vF").hidden=v!=="F";$("#vS").hidden=v!=="S";$("#tabF").classList.toggle("on",v==="F");$("#tabS").classList.toggle("on",v==="S")};
-$("#tabF").onclick=()=>view("F");$("#tabS").onclick=()=>view("S");$("#goSettingsBtn").onclick=()=>view("S");view("F");
+// Tabs & Dialogs
+const view=v=>{$("#vF").hidden=v!=="F";$("#vS").hidden=v!=="S";$("#tabF").classList.toggle("on",v==="F");$("#tabS").classList.toggle("on",v==="S");if(v==="S")loadDriveBackups(false)};
+$("#tabF").onclick=()=>view("F");$("#tabS").onclick=()=>view("S");view("F");
+$("#addTop").onclick=()=>openF();
+$("#topSearchBtn").onclick=()=>{
+  view("F");
+  const fc=$("#filterCard");
+  fc.classList.remove("mob-panel-hidden");
+  fc.scrollIntoView({behavior:"smooth",block:"nearest"});
+  setTimeout(()=>$("#q")?.focus(),120);
+};
 
-["#fd","#ud","#vd"].forEach(sel=>{const dlg=$(sel);dlg.addEventListener("click",ev=>{if(ev.target===dlg)dlg.close()})});
+// Notification Center (Read/Unread + Clear All + Clear Reason Labels)
+const NOTIF_SEEN_KEY="ak_admin_notif_seen";
+const NOTIF_CLR_KEY="ak_admin_notif_clr";
+function getNotifItems(){
+  const clearedAt=+(localStorage.getItem(NOTIF_CLR_KEY)||0);
+  const items=[];
+  // Recent fabric updates/additions
+  [...all].filter(r=>(r.updatedAt||0)>clearedAt).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,5).forEach(r=>{
+    items.push({
+      ts:r.updatedAt||0,
+      tag:"Fabric Update",
+      t:`${r.ref} — Updated`,
+      s:`${r.category||r.fabrication||"Fabric"} • ${fmt(r.updatedAt)}`
+    });
+  });
+  // Recent staff sessions
+  sess.filter(s=>(s.start||0)>clearedAt).slice(0,3).forEach(s=>{
+    items.push({
+      ts:s.start||0,
+      tag:"Staff Login",
+      t:`${s.name||"Staff"} signed in`,
+      s:`Session started • ${fmt(s.start)}`
+    });
+  });
+  // Monthly backup / Drive status
+  const ym=new Date().toISOString().slice(0,7);
+  const autoTxt=$("#bkAutoMonthBadge")?.textContent||"";
+  const autoTs=+(localStorage.getItem("ak_auto_bk_ts")||0);
+  if(autoTxt.includes(ym)&&autoTs>clearedAt){
+    items.push({ts:autoTs,tag:"Auto Backup",t:`Monthly Backup (${ym})`,s:"Saved safely to Google Drive"});
+  }
+  items.sort((a,b)=>b.ts-a.ts);
+  return items;
+}
+function renderNotifications(markSeen=false){
+  const items=getNotifItems();
+  if(markSeen){
+    const maxTs=Math.max(Date.now(),...items.map(i=>i.ts||0));
+    localStorage.setItem(NOTIF_SEEN_KEY,String(maxTs));
+  }
+  const seenAt=+(localStorage.getItem(NOTIF_SEEN_KEY)||0);
+  const unread=items.filter(i=>i.ts>seenAt).length;
+  $("#notifBadge").textContent=unread;
+  $("#notifBadge").hidden=unread<=0;
+  $("#notifList").innerHTML=items.length
+    ?items.map(it=>`<div class="notif-item" style="${it.ts>seenAt?"border-left:3px solid var(--accent);":""}"><b>${e(it.t)}</b><span>${e(it.tag)} &bull; ${e(it.s)}</span></div>`).join("")
+    :`<div style="text-align:center;color:var(--mute);font-size:12px;padding:14px 6px">No new notifications.</div>`;
+}
+$("#notifBtn").onclick=ev=>{
+  ev.stopPropagation();
+  const pop=$("#notifPop");
+  const opening=pop.hidden;
+  renderNotifications(opening);
+  pop.hidden=!opening;
+};
+$("#notifClearAll").onclick=ev=>{
+  ev.stopPropagation();
+  const now=Date.now();
+  localStorage.setItem(NOTIF_CLR_KEY,String(now));
+  localStorage.setItem(NOTIF_SEEN_KEY,String(now));
+  renderNotifications(false);
+  toast("All notifications cleared");
+};
+$("#notifClear").onclick=()=>$("#notifPop").hidden=true;
+document.addEventListener("click",ev=>{if(!ev.target.closest(".notif-wrap"))$("#notifPop").hidden=true});
+
+["#fd","#ud","#vd","#cropDlg","#camDlg","#impDlg"].forEach(sel=>{const dlg=$(sel);dlg.addEventListener("click",ev=>{if(ev.target===dlg){if(sel==="#camDlg")stopCam();dlg.close()}})});
 $("#fdClose").onclick=$("#fdCancel").onclick=()=>$("#fd").close();
 $("#udClose").onclick=$("#udCancel").onclick=()=>$("#ud").close();
 $("#vx").onclick=()=>$("#vd").close();
+$("#cropClose").onclick=$("#cropCancel").onclick=()=>$("#cropDlg").close();
+$("#camClose").onclick=$("#camCancel").onclick=()=>{stopCam();$("#camDlg").close()};
+$("#impClose").onclick=$("#impCancel").onclick=()=>$("#impDlg").close();
 $("#lbClose").onclick=()=>$("#lightboxModal").close();
 $("#lbStage").onclick=ev=>{if(ev.target===$("#lbStage"))$("#lightboxModal").close()};
 $("#lbZoom").onclick=()=>{lbZoomed=!lbZoomed;$("#lightboxContent").classList.toggle("zoomed",lbZoomed)};
 
-// Master Lists & Custom Fields (persisted in config/lists)
+// Master Lists & Custom Fields
 async function loadLists(){
   try{
     const d=await getDoc(doc(db,"config","lists"));
@@ -992,6 +1262,7 @@ function filtered(){
   $("#qClr").style.display=q?"block":"none";
   $("#rstFilter").hidden=!activeCount;
   $("#mobFilterCount").textContent=activeCount?`(${activeCount})`:"";
+  [["#q",q],["#cat",c],["#stt",s],["#buy",b],["#fMonth",m],["#fDate",dt]].forEach(([el,v])=>$(el)?.classList.toggle("filter-active",!!v));
 
   return all.filter(r=>{
     const typeVal=r.category||r.fabrication||"";
@@ -1017,54 +1288,108 @@ function filtered(){
   });
 }
 
-// Drive & Direct DataURL Helpers
+// Strict Separation: Top Main Swatch vs Bottom Attached Documents
 const gid=l=>{
   const s=String(l||"").trim();
   if(!s||/^data:/i.test(s)||/\/folders\//i.test(s))return"";
   const m=s.match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})|^([\w-]{20,})$/);
   return m?(m[1]||m[2]||m[3]):"";
 };
-const imgs=r=>{
-  const out=[];
-  if(r.uploadedImage&&/^data:image\//i.test(r.uploadedImage)){
-    out.push({id:"",dataUrl:r.uploadedImage,name:"Main Swatch Image",mime:"image/jpeg",_src:"uploadedImage"});
+const getMainSwatch=r=>{
+  if(r.swatchImage&&(r.swatchImage.id||r.swatchImage.dataUrl)){
+    return{id:gid(r.swatchImage.id)||r.swatchImage.id||"",dataUrl:r.swatchImage.dataUrl||"",name:r.swatchImage.name||"Main Swatch",mime:r.swatchImage.mime||"image/jpeg"};
   }
+  if(r.uploadedImage&&/^data:image\//i.test(r.uploadedImage)){
+    return{id:"",dataUrl:r.uploadedImage,name:"Main Swatch",mime:"image/jpeg"};
+  }
+  return null;
+};
+const getAttachedDocs=r=>{
+  const out=[];
   if(Array.isArray(r.images)&&r.images.length){
     r.images.forEach((x,i)=>{
       if(x.dataUrl&&/^data:(image\/|application\/pdf)/i.test(x.dataUrl)){
-        out.push({id:"",dataUrl:x.dataUrl,name:x.name||"Attachment "+(out.length+1),mime:x.mime||"",_src:"images"});
+        out.push({id:"",dataUrl:x.dataUrl,name:x.name||"Document "+(out.length+1),mime:x.mime||""});
       }else{
         const id=gid(x.id)||x.id;
-        if(id&&!/^data:/i.test(id))out.push({id,dataUrl:"",name:x.name||"Attachment "+(i+1),mime:x.mime||"",_src:"images"});
+        if(id&&!/^data:/i.test(id))out.push({id,dataUrl:"",name:x.name||"Document "+(i+1),mime:x.mime||""});
       }
     });
   }else if(r.imageLink){
     String(r.imageLink).split(/[,\s]+/).map(gid).filter(Boolean).forEach((id,i)=>{
-      out.push({id,dataUrl:"",name:"Swatch "+(i+1),mime:"",_src:"imageLink"});
+      out.push({id,dataUrl:"",name:"Document "+(i+1),mime:""});
     });
   }
   if(Array.isArray(r.attachedDocs)&&r.attachedDocs.length){
     r.attachedDocs.forEach((d,i)=>{
-      if(d.dataUrl)out.push({id:"",dataUrl:d.dataUrl,name:d.name||"Attachment "+(i+1),mime:d.type||"",_src:"attachedDocs"});
+      if(d.dataUrl)out.push({id:"",dataUrl:d.dataUrl,name:d.name||"Document "+(i+1),mime:d.type||""});
     });
   }
   return out;
 };
 const isPdf=im=>!!im&&(im.mime==="application/pdf"||/^data:application\/pdf/i.test(im.dataUrl||"")||/\.pdf(\?|$)/i.test(im.name||""));
-const imgSrc=(im,w)=>im.dataUrl?im.dataUrl:iu(im.id,w);
 const iu=(id,w)=>`https://lh3.googleusercontent.com/d/${id}=w${w}`;
 const iuFallback=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
+const imgSrc=(im,w)=>im.dataUrl?im.dataUrl:(isPdf(im)?iuFallback(im.id,w):iu(im.id,w));
 const viewUrl=im=>im.dataUrl?im.dataUrl:`https://drive.google.com/file/d/${im.id}/view?usp=sharing`;
 const dlUrl=im=>im.dataUrl?im.dataUrl:`https://drive.usercontent.google.com/download?id=${im.id}&export=download`;
 
 window.__imgErr=(el,id,w)=>{
-  if(!el.dataset.fb){el.dataset.fb="1";el.src=iuFallback(id,w)}
+  if(!el.dataset.fb&&id){el.dataset.fb="1";el.src=iuFallback(id,w)}
   else{
     const fb=el.parentElement?.querySelector(".img-svg-fallback");
     if(fb){el.style.display="none";fb.style.display="block"}
     else{el.style.display="none"}
   }
 };
+
+// PDF -> Image Renderer (PDF.js + Drive Proxy/Thumbnail fallback)
+async function getPdfPageImages(im,maxPages=4){
+  const key=(im.id||im.name)+"_"+(im.dataUrl?im.dataUrl.slice(0,48):"")+"_"+maxPages;
+  if(pdfPagesCache.has(key))return pdfPagesCache.get(key);
+
+  let bytes=null;
+  if(im.dataUrl&&/^data:application\/pdf/i.test(im.dataUrl)){
+    try{
+      const b64=im.dataUrl.split(",")[1];
+      const bin=atob(b64);bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    }catch(_){}
+  }else if(im.id&&drv.url&&drv.secret){
+    try{
+      const r=await fetch(`${drv.url}?action=file&secret=${encodeURIComponent(drv.secret)}&id=${encodeURIComponent(im.id)}`);
+      if(r.ok){
+        const j=await r.json();
+        if(j.ok&&j.data){
+          const bin=atob(j.data);bytes=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        }
+      }
+    }catch(_){}
+  }
+
+  const pages=[];
+  if(bytes&&window.pdfjsLib){
+    try{
+      const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+      const count=Math.min(pdf.numPages,maxPages);
+      for(let p=1;p<=count;p++){
+        const pageObj=await pdf.getPage(p);
+        const vp=pageObj.getViewport({scale:1.65});
+        const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+        const ctx=c.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
+        await pageObj.render({canvasContext:ctx,viewport:vp}).promise;
+        pages.push(c.toDataURL("image/jpeg",.92));
+      }
+    }catch(_){}
+  }
+  if(!pages.length&&im.id){
+    const thumb=await fetchImageDataUrl(im.id,1201);
+    if(thumb)pages.push(thumb);
+  }
+  pdfPagesCache.set(key,pages);
+  return pages;
+}
 
 function draw(){
   const rows=filtered(),n=Math.max(1,Math.ceil(rows.length/PER));page=Math.min(page,n-1);
@@ -1078,43 +1403,35 @@ function draw(){
   $("#sPriv").textContent=all.filter(r=>r.visibility==="SPECIFIC").length;
   $("#sDone").textContent=all.filter(r=>/complet|approv/i.test(r.devStatus||"")).length;
 
-  const headRow=`<thead><tr><th>Fabric &amp; Code</th><th>Style / Batch</th><th>Type &amp; Composition</th><th>GSM / Gauge &amp; Dia</th><th>Shrinkage (L&times;W&times;S)</th><th>Access / Buyer</th><th>Status</th><th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
+  const headRow=`<thead><tr><th>Swatch &amp; Code</th><th>Style / Batch</th><th>Type &amp; Composition</th><th>GSM / Gauge &amp; Dia</th><th>Shrinkage (L&times;W&times;S)</th><th>Access / Buyer</th><th>Status</th><th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
   if(!slice.length){
     $("#tbl").innerHTML=headRow+`<tbody><tr><td colspan="8" class="empty-td"><div class="empty-state"><i class="ti ti-database-off"></i>No fabric development records match the current filters.</div></td></tr></tbody>`;
     return;
   }
   $("#tbl").innerHTML=headRow+`<tbody>`+slice.map(r=>{
-    const im=imgs(r).find(x=>!isPdf(x));
-    const thumb=`<div class="thumb-wrap">${im
-      ?`<img src="${imgSrc(im,120)}" loading="lazy" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(im.id)}',120)" alt=""><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
+    const sw=getMainSwatch(r);
+    const thumb=`<div class="thumb-wrap">${sw
+      ?`<img src="${imgSrc(sw,120)}" loading="lazy" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(sw.id)}',120)" alt=""><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
       :generateTechnicalKnitSketchSVG(r)}</div>`;
     const accessBadge=(r.visibility==="SPECIFIC"&&r.authorizedBuyer)
       ?`<span class="vis-priv">${e(r.authorizedBuyer)}</span>`
       :(r.buyer?`<span class="vis-pub">Public (${e(r.buyer)})</span>`:`<span class="vis-pub">Public</span>`);
     return `<tr>
       <td>
-        <div class="row sp" style="flex-wrap:nowrap;gap:10px">
-          <div class="row" style="flex-wrap:nowrap;gap:10px;min-width:0">
-            ${thumb}
-            <div style="min-width:0">
-              <div class="ref-code mono">${e(r.ref)}</div>
-              <div class="sub-text">${e(r.date||"")}</div>
-            </div>
+        <div class="row" style="flex-wrap:nowrap;gap:10px;min-width:0">
+          ${thumb}
+          <div style="min-width:0">
+            <div class="ref-code mono">${e(r.ref)}</div>
+            <div class="sub-text">${e(r.date||"")}</div>
           </div>
         </div>
       </td>
-      <td data-lbl="Style / Batch">
-        <div style="font-size:12px;font-weight:600">${e(r.styleNo||"-")} / ${e(r.batchNo||"-")}</div>
-      </td>
+      <td data-lbl="Style / Batch"><div style="font-size:12px;font-weight:600">${e(r.styleNo||"-")} / ${e(r.batchNo||"-")}</div></td>
       <td data-lbl="Type &amp; Comp.">
-        <div style="text-align:inherit">
-          <div style="font-weight:600">${e(r.category||r.fabrication||"—")}</div>
-          <div class="sub-text" title="${e(r.composition||"")}">${e(r.composition||"—")}${r.yarn?` (${e(r.yarn)})`:""}</div>
-        </div>
+        <div style="font-weight:600">${e(r.category||r.fabrication||"—")}</div>
+        <div class="sub-text" title="${e(r.composition||"")}">${e(r.composition||"—")}${r.yarn?` (${e(r.yarn)})`:""}</div>
       </td>
-      <td data-lbl="GSM / Gauge" style="font-size:12px">
-        <div><b>${e(r.gsm||"—")}</b> GSM &bull; ${e(r.gauge||"—")}${r.sl?` | SL ${e(r.sl)}`:""}</div>
-      </td>
+      <td data-lbl="GSM / Gauge" style="font-size:12px"><b>${e(r.gsm||"—")}</b> GSM &bull; ${e(r.gauge||"—")}${r.sl?` | SL ${e(r.sl)}`:""}</td>
       <td data-lbl="Shrinkage" class="mono" style="font-size:12px">${e(fmtShrink(r))}</td>
       <td data-lbl="Access">${accessBadge}</td>
       <td data-lbl="Status">${badge(r.devStatus,true)}</td>
@@ -1143,7 +1460,7 @@ $("#rstFilter").onclick=()=>{
   $("#q").value="";$("#cat").value="";$("#stt").value="";$("#buy").value="";$("#fMonth").value="";$("#fDate").value="";
   syncDatePlaceholders();
   $("#dynFilters").querySelectorAll("input").forEach(inp=>inp.value="");
-  page=0;draw();toast("All filters cleared — showing all records");
+  page=0;draw();toast("All filters cleared");
 };
 $("#prev").onclick=()=>{page=Math.max(0,page-1);draw()};
 $("#next").onclick=()=>{page++;draw()};
@@ -1162,7 +1479,7 @@ $("#tbl").onclick=async ev=>{
 };
 
 // Reference Spec Card Modal & Lightbox (#vd)
-let curRec=null,sel=0,lbZoomed=false;
+let curRec=null,lbZoomed=false;
 
 function buildSpecRows(r){
   const rows=[
@@ -1188,10 +1505,12 @@ function buildSpecRows(r){
   return rows.filter(([,v])=>v&&String(v).trim()!=="");
 }
 
-function cardHtml(r,s){
-  const im=imgs(r),cur=(im[s]&&!isPdf(im[s]))?im[s]:im.find(x=>!isPdf(x));
+function cardHtml(r){
+  const sw=getMainSwatch(r);
+  const docs=getAttachedDocs(r);
   const wm=r.watermark||"alimknitbd";
-  const sub=[formatDisplayDate(r.date),r.styleNo?`Style: ${r.styleNo}`:"Sample Record"].join(" | ");
+  const dStr=formatDisplayDate(r.date);
+  const sub=[dStr,r.styleNo?`Style: ${r.styleNo}`:"",r.category||""].filter(Boolean).join(" | ")||"Sample Record";
   const rows=buildSpecRows(r);
   const accessTxt=(r.visibility==="SPECIFIC"&&r.authorizedBuyer)?`Authorized: ${r.authorizedBuyer}`:"Public Record";
   return `<div class="ref-card">
@@ -1203,16 +1522,13 @@ function cardHtml(r,s){
     <p class="ref-sub">${e(sub)}</p>
 
     <div class="ref-visual" data-open-lb="main" title="Double-click for Full-Screen Preview">
-      ${cur
-        ?`<img src="${imgSrc(cur,1000)}" alt="${e(r.ref)}" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(cur.id)}',1000)"><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
+      ${sw
+        ?`<img src="${imgSrc(sw,1000)}" alt="${e(r.ref)}" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(sw.id)}',1000)"><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
         :generateTechnicalKnitSketchSVG(r)}
       <span class="ref-wm">${e(wm)}</span>
       <span class="ref-fs-hint no-print"><i class="ti ti-arrows-maximize"></i>Full Screen</span>
+      ${sw?`<button type="button" class="ref-dl-pill no-print" data-dl-main="1" title="Download Swatch"><i class="ti ti-download"></i>Download</button>`:""}
     </div>
-
-    ${im.length>1?`<div class="th no-print">${im.map((x,i)=>isPdf(x)
-      ?`<div data-i="${i}" style="height:54px;border-radius:10px;border:2px solid ${i===s?"var(--accent)":"#e2e8f0"};background:#fff1f2;color:#be123c;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer"><i class="ti ti-file-type-pdf" style="font-size:18px"></i>PDF</div>`
-      :`<img data-i="${i}" class="${i===s?"sel":""}" src="${imgSrc(x,240)}" alt="" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(x.id)}',240)">`).join("")}</div>`:""}
 
     <h3 class="ref-sec-h">Fabric Design &amp; Technical Details</h3>
     <div class="ref-tbl-head"><div>Parameter</div><div>Value</div></div>
@@ -1220,50 +1536,45 @@ function cardHtml(r,s){
       ${rows.map(([k,v])=>`<div class="ref-row"><div class="ref-k">${e(k)}</div><div class="ref-v">${e(v)}</div></div>`).join("")}
     </div>
 
-    <div class="ref-docs-wrap">
+    ${docs.length?`<div class="ref-docs-wrap">
       <div class="ref-docs-hd">
         <h4>Attached Documents</h4>
-        <span class="ref-docs-brand">ALIM KNIT (BD) LTD.</span>
+        <span class="ref-docs-brand">${docs.length} File${docs.length>1?"s":""} &bull; ALIM KNIT (BD) LTD.</span>
       </div>
-      ${im.length
-        ?im.map((x,i)=>isPdf(x)
-          ?`<div class="ref-doc-card" data-open-lb="${i}" title="Double-click to Preview PDF">
-              <div class="ref-doc-top" style="margin-bottom:0">
-                <div class="ref-doc-left">
-                  <i class="ti ti-file-type-pdf" style="color:#dc2626;font-size:20px;flex-shrink:0"></i>
-                  <span class="ref-doc-name">${e(x.name)}</span>
-                </div>
-                <div class="ref-doc-acts no-print">
-                  ${x.id?`<a class="ref-doc-dl" href="${viewUrl(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open PDF</a>`:""}
-                  <button type="button" class="ref-doc-dl" data-dl-idx="${i}">Download</button>
-                </div>
-              </div>
-            </div>`
-          :`<div class="ref-doc-card" data-open-lb="${i}" title="Double-click for Full Screen">
-              <div class="ref-doc-top">
-                <div class="ref-doc-left">
-                  <i class="ti ti-photo" style="color:#0284c7;font-size:16px;flex-shrink:0"></i>
-                  <span class="ref-doc-name">${e(x.name)}</span>
-                </div>
-                <div class="ref-doc-acts no-print">
-                  ${x.id?`<a class="ref-doc-dl" href="${viewUrl(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open</a>`:""}
-                  <button type="button" class="ref-doc-dl" data-dl-idx="${i}">Download</button>
-                </div>
-              </div>
-              <div class="ref-doc-preview">
-                <img src="${imgSrc(x,1000)}" alt="${e(x.name)}" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(x.id)}',1000)">
-              </div>
-            </div>`).join("")
-        :`<div class="ref-doc-card" data-open-lb="main">
+      ${docs.map((x,i)=>isPdf(x)
+        ?`<div class="ref-doc-card" data-open-lb="${i}" title="Double-click to Preview Full PDF">
             <div class="ref-doc-top">
               <div class="ref-doc-left">
-                <i class="ti ti-photo" style="color:#059669;font-size:16px"></i>
-                <span class="ref-doc-name">Technical Knit Structure Sketch (Auto-Generated)</span>
+                <i class="ti ti-file-type-pdf" style="color:#dc2626;font-size:18px;flex-shrink:0"></i>
+                <span class="ref-doc-name">${e(x.name)}</span>
               </div>
-              <span class="ref-doc-dl">Preview</span>
+              <div class="ref-doc-acts no-print">
+                ${x.id?`<a class="ref-doc-dl" href="${viewUrl(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open</a>`:""}
+                <button type="button" class="ref-doc-dl" data-dl-idx="${i}">Download</button>
+              </div>
             </div>
-          </div>`}
-    </div>
+            <div class="ref-doc-preview" data-pdf-box="${i}">
+              ${x.id
+                ?`<img src="${iuFallback(x.id,1000)}" alt="${e(x.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                :`<div style="padding:18px;font-size:12px;color:var(--mute)">Rendering PDF preview...</div>`}
+            </div>
+          </div>`
+        :`<div class="ref-doc-card" data-open-lb="${i}" title="Double-click for Full Screen">
+            <div class="ref-doc-top">
+              <div class="ref-doc-left">
+                <i class="ti ti-photo" style="color:var(--info);font-size:16px;flex-shrink:0"></i>
+                <span class="ref-doc-name">${e(x.name)}</span>
+              </div>
+              <div class="ref-doc-acts no-print">
+                ${x.id?`<a class="ref-doc-dl" href="${viewUrl(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open</a>`:""}
+                <button type="button" class="ref-doc-dl" data-dl-idx="${i}">Download</button>
+              </div>
+            </div>
+            <div class="ref-doc-preview">
+              <img src="${imgSrc(x,1000)}" alt="${e(x.name)}" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(x.id)}',1000)">
+            </div>
+          </div>`).join("")}
+    </div>`:""}
 
     <div class="ref-ft">
       <span>ALIM KNIT (BD) LTD. &mdash; R&amp;D Division</span>
@@ -1271,36 +1582,68 @@ function cardHtml(r,s){
     </div>
   </div>`;
 }
+
+async function hydratePdfPreviewsInCard(r){
+  const docs=getAttachedDocs(r);
+  for(let i=0;i<docs.length;i++){
+    if(!isPdf(docs[i]))continue;
+    const box=$(`#vc [data-pdf-box="${i}"]`);
+    if(!box)continue;
+    const pages=await getPdfPageImages(docs[i],1);
+    if(pages.length&&$(`#vc [data-pdf-box="${i}"]`)===box){
+      box.innerHTML=`<img src="${pages[0]}" alt="${e(docs[i].name)}">`;
+    }
+  }
+}
+
 const renderV=()=>{
   $("#vdTitle").textContent="Spec Sheet: "+(curRec?.ref||"");
-  $("#vc").innerHTML=cardHtml(curRec,sel);
+  $("#vc").innerHTML=cardHtml(curRec);
+  hydratePdfPreviewsInCard(curRec);
 };
 
-function openLightbox(idx){
+async function openLightbox(idx){
   if(!curRec)return;
   lbZoomed=false;$("#lightboxContent").classList.remove("zoomed");
-  const list=imgs(curRec);
-  const im=(idx==="main")?((list[sel]&&!isPdf(list[sel]))?list[sel]:list.find(x=>!isPdf(x))):list[+idx];
+  const sw=getMainSwatch(curRec),docs=getAttachedDocs(curRec);
+  const im=(idx==="main")?sw:docs[+idx];
   $("#lightboxTitle").textContent=`${curRec.ref} — ${im?im.name:"Technical Knit Sketch"}`;
   $("#lightboxSubtitle").textContent=`${curRec.category||curRec.fabrication||"Fabric"} | ${curRec.composition||""} | ${curRec.gsm||""} GSM`;
   if(im&&isPdf(im)){
-    const src=im.dataUrl||`https://drive.google.com/file/d/${im.id}/preview`;
-    $("#lightboxContent").innerHTML=`<iframe src="${src}" style="width:100%;max-width:960px;height:82vh;border-radius:14px;border:1px solid #334155;background:#fff"></iframe>`;
+    $("#lightboxContent").innerHTML=`<div style="color:#94a3b8;padding:30px">Rendering PDF pages...</div>`;
+    const dlg=$("#lightboxModal");if(!dlg.open)dlg.showModal();
+    const pages=await getPdfPageImages(im,6);
+    if(pages.length){
+      $("#lightboxContent").innerHTML=pages.map((p,pi)=>`<img src="${p}" alt="Page ${pi+1}">`).join("");
+    }else if(im.id){
+      $("#lightboxContent").innerHTML=`<iframe src="https://drive.google.com/file/d/${im.id}/preview" style="width:100%;max-width:960px;height:82vh;border-radius:14px;border:1px solid #334155;background:#fff"></iframe>`;
+    }
   }else if(im){
-    $("#lightboxContent").innerHTML=`<img src="${imgSrc(im,1600)}" alt="${e(curRec.ref)}" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(im.id)}',1600)"><div class="img-svg-fallback" style="display:none;width:100%;max-width:900px;aspect-ratio:16/9;background:#fff;border-radius:16px;overflow:hidden">${generateTechnicalKnitSketchSVG(curRec)}</div>`;
+    $("#lightboxContent").innerHTML=`<img src="${imgSrc(im,1600)}" alt="${e(curRec.ref)}" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(im.id)}',1600)"><div class="img-svg-fallback" style="display:none;width:100%;max-width:900px;aspect-ratio:16/9;background:#fff;border-radius:16px;overflow:hidden">${generateTechnicalKnitSketchSVG(curRec)}</div>`;
+    const dlg=$("#lightboxModal");if(!dlg.open)dlg.showModal();
   }else{
     $("#lightboxContent").innerHTML=`<div style="width:100%;max-width:900px;aspect-ratio:16/9;background:#fff;border-radius:16px;overflow:hidden">${generateTechnicalKnitSketchSVG(curRec)}</div>`;
+    const dlg=$("#lightboxModal");if(!dlg.open)dlg.showModal();
   }
-  const dlg=$("#lightboxModal");
-  if(!dlg.open)dlg.showModal();
   $("#lbStage").scrollTop=0;
 }
 
 $("#vc").onclick=async ev=>{
+  const dlMain=ev.target.closest("button[data-dl-main]");
+  if(dlMain){
+    ev.stopPropagation();
+    const sw=getMainSwatch(curRec);if(!sw)return;
+    dlMain.disabled=true;
+    const d=sw.dataUrl||await fetchImageDataUrl(sw.id,1601);
+    dlMain.disabled=false;
+    if(d){const a=document.createElement("a");a.href=d;a.download=safeName(curRec.ref+"_Swatch")+".jpg";a.click()}
+    else window.open(dlUrl(sw),"_blank","noopener");
+    return;
+  }
   const dlBtn=ev.target.closest("button[data-dl-idx]");
   if(dlBtn){
     ev.stopPropagation();
-    const im=imgs(curRec)[+dlBtn.dataset.dlIdx];if(!im)return;
+    const im=getAttachedDocs(curRec)[+dlBtn.dataset.dlIdx];if(!im)return;
     if(isPdf(im)){
       if(im.dataUrl){const a=document.createElement("a");a.href=im.dataUrl;a.download=safeName(im.name||curRec.ref+".pdf");a.click()}
       else window.open(dlUrl(im),"_blank","noopener");
@@ -1310,24 +1653,23 @@ $("#vc").onclick=async ev=>{
     const dataUrl=im.dataUrl||await fetchImageDataUrl(im.id,1601);
     dlBtn.disabled=false;
     if(dataUrl){
-      const a=document.createElement("a");a.href=dataUrl;a.download=safeName((curRec.ref||"fabric")+"_"+(im.name||"image"))+".jpg";a.click();
+      const a=document.createElement("a");a.href=dataUrl;a.download=safeName((curRec.ref||"fabric")+"_"+(im.name||"doc"))+".jpg";a.click();
     }else{
       window.open(dlUrl(im),"_blank","noopener");
     }
     return;
   }
-  const img=ev.target.closest("[data-i]");
-  if(img){sel=+img.dataset.i;renderV();return}
 };
 $("#vc").ondblclick=ev=>{
-  if(ev.target.closest("button[data-dl-idx]"))return;
+  if(ev.target.closest("button[data-dl-idx],button[data-dl-main]"))return;
   const lb=ev.target.closest("[data-open-lb]");
   if(lb){openLightbox(lb.dataset.openLb);return}
 };
-function openV(r){if(!r)return;curRec=r;sel=0;renderV();$("#vd").showModal()}
+function openV(r){if(!r)return;curRec=r;renderV();$("#vd").showModal()}
 
-// Reliable CORS-safe image resolver (Apps Script proxy -> fetch blob -> CORS CDN)
+// Reliable CORS-safe image resolver
 async function fetchImageDataUrl(id,w=1201){
+  if(!id)return null;
   const key=id+"_"+w;
   if(imgCache.has(key))return imgCache.get(key);
   if(drv.url&&drv.secret){
@@ -1346,26 +1688,19 @@ async function fetchImageDataUrl(id,w=1201){
       const blob=await r.blob();
       if(!blob.type.startsWith("image/"))return null;
       return await new Promise(res=>{
-        const fr=new FileReader();
-        fr.onload=()=>res(fr.result);
-        fr.onerror=()=>res(null);
-        fr.readAsDataURL(blob);
+        const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(blob);
       });
     }catch(_){return null}
   };
   const tryCorsImg=url=>new Promise(res=>{
-    const im=new Image();
-    im.crossOrigin="anonymous";
-    im.referrerPolicy="no-referrer";
+    const im=new Image();im.crossOrigin="anonymous";im.referrerPolicy="no-referrer";
     im.onload=()=>{
       try{
         const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
-        c.getContext("2d").drawImage(im,0,0);
-        res(c.toDataURL("image/jpeg",.92));
+        c.getContext("2d").drawImage(im,0,0);res(c.toDataURL("image/jpeg",.92));
       }catch(_){res(null)}
     };
-    im.onerror=()=>res(null);
-    im.src=url;
+    im.onerror=()=>res(null);im.src=url;
   });
   for(const url of [iu(id,w),iuFallback(id,w)]){
     const d=(await tryFetchBlob(url))||(await tryCorsImg(url));
@@ -1374,14 +1709,14 @@ async function fetchImageDataUrl(id,w=1201){
   return null;
 }
 
-async function resolveVisualForCanvas(r,im,w=1201){
-  if(im){
-    if(im.dataUrl)return{src:im.dataUrl,isDrive:false};
-    const d=await fetchImageDataUrl(im.id,w);
-    if(d)return{src:d,isDrive:true};
+async function resolveVisualForCanvas(r,sw,w=1201){
+  if(sw){
+    if(sw.dataUrl)return{src:sw.dataUrl};
+    const d=await fetchImageDataUrl(sw.id,w);
+    if(d)return{src:d};
   }
   const png=await svgToPngDataUrl(generateTechnicalKnitSketchSVG(r,true),920,440);
-  return{src:png,isDrive:false};
+  return{src:png};
 }
 
 async function captureStage(html,widthPx){
@@ -1389,85 +1724,57 @@ async function captureStage(html,widthPx){
   st.innerHTML=html;
   const el=st.firstElementChild;
   const allImgs=[...el.querySelectorAll("img")];
+  allImgs.forEach(im=>im.removeAttribute("onerror"));
   await Promise.all(allImgs.map(im=>im.complete?Promise.resolve():new Promise(res=>{im.onload=res;im.onerror=res})));
-  const blockRects=[...el.querySelectorAll(".exp-keep-block")].map(b=>{
-    const br=b.getBoundingClientRect(),er=el.getBoundingClientRect();
-    return{top:Math.round((br.top-er.top)*2),bottom:Math.round((br.bottom-er.top)*2)};
-  });
   const canvas=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true,width:widthPx,windowWidth:widthPx,scrollX:0,scrollY:0});
   st.innerHTML="";
-  return{canvas,blockRects};
+  return canvas;
 }
 
-// Single Card Export (matches Screenshot + Full Attached Document Image Previews)
-async function buildSingleExportHtml(r,s,{forPrint=false}={}){
-  const im=imgs(r),cur=(im[s]&&!isPdf(im[s]))?im[s]:im.find(x=>!isPdf(x));
+// Page 1 (Minimal Top Swatch + All Data) & Page 2+ (Attached Docs on A4 Auto-Ratio)
+async function buildSpecPages(r,{forPrint=false}={}){
+  const sw=getMainSwatch(r),docs=getAttachedDocs(r);
   const wm=r.watermark||"alimknitbd";
-  const sub=[formatDisplayDate(r.date),r.styleNo?`Style: ${r.styleNo}`:"Sample Record"].join(" | ");
+  const dStr=formatDisplayDate(r.date);
+  const sub=[dStr,r.styleNo?`Style: ${r.styleNo}`:"",r.category||""].filter(Boolean).join(" | ")||"Sample Record";
   const rows=buildSpecRows(r);
   const accessTxt=(r.visibility==="SPECIFIC"&&r.authorizedBuyer)?`Authorized: ${r.authorizedBuyer}`:"Public Record";
 
+  // Collect A4 Document Pages (images + rendered PDF pages)
+  const docVisuals=[];
+  for(let i=0;i<docs.length;i++){
+    const x=docs[i];
+    if(isPdf(x)){
+      const pdfImgs=await getPdfPageImages(x,4);
+      if(pdfImgs.length){
+        pdfImgs.forEach((src,pi)=>docVisuals.push({src,title:`${x.name}${pdfImgs.length>1?` (Page ${pi+1})`:""}`}));
+      }else if(forPrint&&x.id){
+        docVisuals.push({src:iuFallback(x.id,1200),title:x.name,id:x.id});
+      }else{
+        docVisuals.push({src:null,title:`PDF: ${x.name}`});
+      }
+    }else{
+      if(forPrint){
+        docVisuals.push({src:imgSrc(x,1200),title:x.name,id:x.id});
+      }else{
+        const dUrl=x.dataUrl||await fetchImageDataUrl(x.id,1201);
+        docVisuals.push({src:dUrl,title:x.name});
+      }
+    }
+  }
+  const totalPages=1+docVisuals.length;
+
   let mainVisualHtml="";
   if(forPrint){
-    mainVisualHtml=cur
-      ?`<img src="${imgSrc(cur,1200)}" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(cur.id)}',1200)" alt=""><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
+    mainVisualHtml=sw
+      ?`<img src="${imgSrc(sw,1200)}" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(sw.id)}',1200)" alt=""><div class="img-svg-fallback" style="display:none;width:100%;height:100%">${generateTechnicalKnitSketchSVG(r)}</div>`
       :generateTechnicalKnitSketchSVG(r);
   }else{
-    const vis=await resolveVisualForCanvas(r,cur,1201);
+    const vis=await resolveVisualForCanvas(r,sw,1201);
     mainVisualHtml=vis.src?`<img src="${vis.src}" alt="">`:generateTechnicalKnitSketchSVG(r);
   }
 
-  let docsHtml="";
-  if(im.length){
-    const docItems=[];
-    for(let i=0;i<im.length;i++){
-      const x=im[i];
-      if(isPdf(x)){
-        docItems.push(`<div class="ref-doc-card exp-keep-block">
-          <div class="ref-doc-top" style="margin-bottom:0">
-            <div class="ref-doc-left">
-              <span style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:6px;background:#ffe4e6;color:#be123c;font-size:11px;font-weight:800">PDF</span>
-              <span class="ref-doc-name">${e(x.name)}</span>
-            </div>
-            <span style="font-size:11px;font-weight:700;color:#be123c">PDF Attachment ${i+1}</span>
-          </div>
-        </div>`);
-        continue;
-      }
-      let docImgHtml="";
-      if(forPrint){
-        docImgHtml=`<img src="${imgSrc(x,1200)}" referrerpolicy="no-referrer" onerror="__imgErr(this,'${e(x.id)}',1200)" alt="${e(x.name)}">`;
-      }else{
-        const dUrl=x.dataUrl||await fetchImageDataUrl(x.id,1001);
-        docImgHtml=dUrl
-          ?`<img src="${dUrl}" alt="${e(x.name)}">`
-          :`<div style="padding:20px;font-size:12px;color:#64748b">Drive Image Attached (${e(x.name)})</div>`;
-      }
-      docItems.push(`<div class="ref-doc-card exp-keep-block">
-        <div class="ref-doc-top">
-          <div class="ref-doc-left">
-            <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#e0f2fe;color:#0284c7;font-size:12px;font-weight:800">&#9635;</span>
-            <span class="ref-doc-name">${e(x.name)}</span>
-          </div>
-          <span style="font-size:11px;font-weight:700;color:#0284c7">Attachment ${i+1}</span>
-        </div>
-        <div class="ref-doc-preview">${docImgHtml}</div>
-      </div>`);
-    }
-    docsHtml=docItems.join("");
-  }else{
-    docsHtml=`<div class="ref-doc-card exp-keep-block" style="margin-bottom:0">
-      <div class="ref-doc-top" style="margin-bottom:0">
-        <div class="ref-doc-left">
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#d1fae5;color:#059669;font-size:12px;font-weight:800">&#9635;</span>
-          <span class="ref-doc-name">Technical Knit Structure Sketch (Auto-Generated &mdash; Shown Above)</span>
-        </div>
-        <span style="font-size:11px;font-weight:700;color:#047857">CAD Sketch</span>
-      </div>
-    </div>`;
-  }
-
-  return `<div class="exp-single-wrap" style="width:${forPrint?"100%;max-width:740px;margin:0 auto":"760px"}">
+  const page1Html=`<div class="exp-a4-page ${forPrint?"print-page":""}" style="width:${forPrint?"100%;max-width:740px;margin:0 auto":"760px"};padding:${forPrint?"6px":"18px 22px"}">
     <div class="exp-single-card">
       <div class="exp-mini-hd">
         <div class="exp-mini-brand">
@@ -1478,7 +1785,7 @@ async function buildSingleExportHtml(r,s,{forPrint=false}={}){
           </div>
         </div>
         <div class="exp-doc-right">
-          <div class="exp-doc-lbl">Technical Spec Card</div>
+          <div class="exp-doc-lbl">Technical Spec Sheet</div>
           <div class="exp-doc-dt">${new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}</div>
         </div>
       </div>
@@ -1487,42 +1794,66 @@ async function buildSingleExportHtml(r,s,{forPrint=false}={}){
         <span class="ref-kicker">FABRIC DEVELOPMENT DETAILS</span>
         ${badge(r.devStatus)}
       </div>
-      <h2 class="ref-code">${e(r.ref)}</h2>
-      <p class="ref-sub">${e(sub)}</p>
+      <h2 class="ref-code" style="font-size:23px;margin-top:4px">${e(r.ref)}</h2>
+      <p class="ref-sub" style="font-size:12px">${e(sub)}</p>
 
-      <div class="ref-visual exp-keep-block" style="cursor:default">
+      <div class="ref-visual" style="cursor:default;margin-top:10px;max-height:255px">
         ${mainVisualHtml}
         <span class="ref-wm">${e(wm)}</span>
       </div>
 
-      <h3 class="ref-sec-h">Fabric Design &amp; Technical Details</h3>
-      <div class="ref-tbl-head"><div>Parameter</div><div>Value</div></div>
+      <h3 class="ref-sec-h" style="margin:14px 0 6px;font-size:13.5px">Fabric Design &amp; Technical Details</h3>
+      <div class="ref-tbl-head" style="font-size:11px;padding-bottom:5px"><div>Parameter</div><div>Value</div></div>
       <div class="ref-tbl-rows">
-        ${rows.map(([k,v])=>`<div class="ref-row exp-keep-block"><div class="ref-k">${e(k)}</div><div class="ref-v">${e(v)}</div></div>`).join("")}
+        ${rows.map(([k,v])=>`<div class="ref-row" style="padding:6px 0;font-size:12px"><div class="ref-k">${e(k)}</div><div class="ref-v">${e(v)}</div></div>`).join("")}
       </div>
 
-      <div class="ref-docs-wrap">
-        <div class="ref-docs-hd">
-          <h4>Attached Documents</h4>
-          <span class="ref-docs-brand">ALIM KNIT (BD) LTD.</span>
-        </div>
-        ${docsHtml}
-      </div>
-
-      <div class="ref-ft">
-        <span>ALIM KNIT (BD) LTD. &mdash; R&amp;D Division</span>
-        <span>${e(accessTxt)} &bull; Ref: ${e(r.ref)}</span>
+      <div class="exp-ft" style="margin-top:14px">
+        <span>ALIM KNIT (BD) LTD. &mdash; ${e(accessTxt)}</span>
+        <span>Ref: ${e(r.ref)} &bull; Page 1 of ${totalPages}</span>
       </div>
     </div>
   </div>`;
+
+  const docPagesHtml=docVisuals.map((dv,idx)=>`<div class="exp-a4-page ${forPrint?"print-page":""}" style="width:${forPrint?"100%;max-width:740px;margin:0 auto":"760px"};padding:${forPrint?"6px":"18px 22px"}">
+    <div class="exp-single-card">
+      <div class="exp-mini-hd">
+        <div class="exp-mini-brand">
+          <div class="exp-logo">AK</div>
+          <div>
+            <div class="exp-co">ALIM KNIT (BD) LTD.</div>
+            <div class="exp-addr">Attached Document ${idx+1} of ${docVisuals.length} &bull; ${e(dv.title)}</div>
+          </div>
+        </div>
+        <div class="exp-doc-right">
+          <div class="exp-doc-lbl">${e(r.ref)}</div>
+          <div class="exp-doc-dt">A4 Auto-Ratio Sheet</div>
+        </div>
+      </div>
+
+      <div class="exp-doc-a4-box">
+        ${dv.src
+          ?`<img src="${dv.src}" alt="${e(dv.title)}" referrerpolicy="no-referrer" ${dv.id?`onerror="window.__imgErr&&window.__imgErr(this,'${e(dv.id)}',1200)"`:""}>`
+          :`<div style="color:#64748b;font-size:12.5px">Preview unavailable (${e(dv.title)})</div>`}
+      </div>
+
+      <div class="exp-ft" style="margin-top:12px">
+        <span>ALIM KNIT (BD) LTD. &mdash; Attached Document</span>
+        <span>Ref: ${e(r.ref)} &bull; Page ${idx+2} of ${totalPages}</span>
+      </div>
+    </div>
+  </div>`);
+
+  return [page1Html,...docPagesHtml];
 }
 
 $("#vj").onclick=async()=>{
   const btn=$("#vj");btn.disabled=true;toast("Generating high-res JPG...");
   try{
-    const {canvas:c}=await captureStage(await buildSingleExportHtml(curRec,sel,{forPrint:false}),760);
+    const pages=await buildSpecPages(curRec,{forPrint:false});
+    const c=await captureStage(pages[0],760);
     const a=document.createElement("a");a.href=c.toDataURL("image/jpeg",.95);a.download=safeName(curRec.ref)+"_Spec.jpg";a.click();
-    toast("JPG exported");
+    toast(pages.length>1?"Page 1 Spec JPG exported (use PDF for all document pages)":"Spec JPG exported");
   }catch(x){toast("JPG export failed: "+x.message)}
   finally{btn.disabled=false}
 };
@@ -1530,43 +1861,29 @@ $("#vj").onclick=async()=>{
 $("#vf").onclick=async()=>{
   const btn=$("#vf");btn.disabled=true;toast("Generating A4 PDF...");
   try{
-    const {canvas:c,blockRects}=await captureStage(await buildSingleExportHtml(curRec,sel,{forPrint:false}),760);
+    const pages=await buildSpecPages(curRec,{forPrint:false});
     const pdf=new window.jspdf.jsPDF("p","mm","a4");
     const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
-    const maxW=pw-14,maxH=ph-14;
-    let imgW=maxW,imgH=c.height*imgW/c.width;
-    if(imgH<=maxH){
-      pdf.addImage(c.toDataURL("image/jpeg",.94),"JPEG",(pw-imgW)/2,7,imgW,imgH);
-    }else if(imgH<=maxH*1.12){
-      imgH=maxH;imgW=c.width*imgH/c.height;
-      pdf.addImage(c.toDataURL("image/jpeg",.94),"JPEG",(pw-imgW)/2,7,imgW,imgH);
-    }else{
-      let y=0,pgIdx=0;const sliceMax=Math.floor(c.width*maxH/imgW);
-      while(y<c.height){
-        let cut=Math.min(y+sliceMax,c.height);
-        if(cut<c.height){
-          const straddling=blockRects.find(b=>b.top>y+120&&b.top<cut&&b.bottom>cut&&(b.bottom-b.top)<sliceMax*0.85);
-          if(straddling)cut=straddling.top-10;
-        }
-        const sh=Math.max(80,cut-y);
-        const sc=document.createElement("canvas");sc.width=c.width;sc.height=sh;
-        sc.getContext("2d").drawImage(c,0,y,c.width,sh,0,0,c.width,sh);
-        if(pgIdx>0)pdf.addPage();
-        pdf.addImage(sc.toDataURL("image/jpeg",.94),"JPEG",7,7,imgW,sh*imgW/c.width);
-        y+=sh;pgIdx++;
-      }
+    for(let i=0;i<pages.length;i++){
+      const c=await captureStage(pages[i],760);
+      if(i>0)pdf.addPage();
+      const maxW=pw-12,maxH=ph-12;
+      let w=maxW,h=c.height*w/c.width;
+      if(h>maxH){h=maxH;w=c.width*h/c.height}
+      pdf.addImage(c.toDataURL("image/jpeg",.93),"JPEG",(pw-w)/2,6,w,h);
     }
     pdf.save(safeName(curRec.ref)+"_Spec.pdf");
-    toast("PDF exported");
+    toast(`PDF exported (${pages.length} A4 page${pages.length>1?"s":""})`);
   }catch(x){toast("PDF export failed: "+x.message)}
   finally{btn.disabled=false}
 };
 
 $("#vr").onclick=async()=>{
-  const btn=$("#vr");btn.disabled=true;toast("Preparing print sheet...");
+  const btn=$("#vr");btn.disabled=true;toast("Preparing A4 print...");
   try{
     $("#printPageRule").textContent="@page{size:A4 portrait;margin:8mm}";
-    const pm=$("#printMount");pm.innerHTML=await buildSingleExportHtml(curRec,sel,{forPrint:true});
+    const pages=await buildSpecPages(curRec,{forPrint:true});
+    const pm=$("#printMount");pm.innerHTML=pages.join("");
     const allImgs=[...pm.querySelectorAll("img")];
     await Promise.all(allImgs.map(im=>im.complete?Promise.resolve():new Promise(res=>{im.onload=res;im.onerror=res})));
     window.print();
@@ -1609,7 +1926,7 @@ function buildRegisterPageHtml(rows,pgNum,pgTot,filterLabel,forPrint=false){
         }).join("")}
       </tbody>
     </table>
-    <div class="exp-ft">
+    <div class="exp-ft" style="margin-top:12px">
       <span>ALIM KNIT (BD) LTD. &mdash; Textile R&amp;D Master Register</span>
       <span>Page ${pgNum} of ${pgTot}</span>
     </div>
@@ -1631,8 +1948,7 @@ $("#jpg").onclick=async()=>{
   if(!rows.length){toast("No records to export.");return}
   const btn=$("#jpg");btn.disabled=true;toast("Generating Register JPG...");
   try{
-    const html=buildRegisterPageHtml(rows,1,1,getFilterSummary()+` (${rows.length} rows)`,false);
-    const {canvas:c}=await captureStage(html,1123);
+    const c=await captureStage(buildRegisterPageHtml(rows,1,1,getFilterSummary()+` (${rows.length} rows)`,false),1123);
     const a=document.createElement("a");a.href=c.toDataURL("image/jpeg",.95);a.download="AK_Fabric_Register.jpg";a.click();
     toast("Register JPG exported");
   }catch(x){toast("Export failed: "+x.message)}
@@ -1643,8 +1959,8 @@ $("#pdf").onclick=async()=>{
   let rows=filtered();
   if(!rows.length){toast("No records to export.");return}
   if(rows.length>180){
-    const exportPageOnly=confirm(`There are ${rows.length} filtered records (${Math.ceil(rows.length/18)} PDF pages).\n\nClick OK to export ONLY the current page (${Math.min(PER,rows.length-page*PER)} rows) for a fast PDF, or Cancel to apply a filter first.`);
-    if(!exportPageOnly)return;
+    const ok=confirm(`There are ${rows.length} filtered records (${Math.ceil(rows.length/18)} PDF pages).\n\nClick OK to export ONLY the current page (${Math.min(PER,rows.length-page*PER)} rows) for a fast PDF, or Cancel to filter first.`);
+    if(!ok)return;
     rows=rows.slice(page*PER,page*PER+PER);
   }
   const btn=$("#pdf");btn.disabled=true;
@@ -1654,9 +1970,7 @@ $("#pdf").onclick=async()=>{
     const pdf=new window.jspdf.jsPDF("l","mm","a4");
     const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
     for(let p=0;p<totPg;p++){
-      const slice=rows.slice(p*CHUNK,(p+1)*CHUNK);
-      const html=buildRegisterPageHtml(slice,p+1,totPg,lbl,false);
-      const {canvas:c}=await captureStage(html,1123);
+      const c=await captureStage(buildRegisterPageHtml(rows.slice(p*CHUNK,(p+1)*CHUNK),p+1,totPg,lbl,false),1123);
       if(p>0)pdf.addPage();
       const w=pw-10,h=Math.min(c.height*w/c.width,ph-10);
       pdf.addImage(c.toDataURL("image/jpeg",.88),"JPEG",5,5,w,h);
@@ -1673,21 +1987,18 @@ $("#prn").onclick=()=>{
   $("#printPageRule").textContent="@page{size:A4 landscape;margin:8mm}";
   const CHUNK=18,totPg=Math.ceil(rows.length/CHUNK),lbl=getFilterSummary()+` (${rows.length} rows)`;
   const pages=[];
-  for(let p=0;p<totPg;p++){
-    pages.push(buildRegisterPageHtml(rows.slice(p*CHUNK,(p+1)*CHUNK),p+1,totPg,lbl,true));
-  }
+  for(let p=0;p<totPg;p++)pages.push(buildRegisterPageHtml(rows.slice(p*CHUNK,(p+1)*CHUNK),p+1,totPg,lbl,true));
   $("#printMount").innerHTML=pages.join("");
   window.print();
 };
 
-// Google Drive settings, Folder Open & Smart Upload (Images <= 5 MB, PDF <= 15 MB)
+// Google Drive settings, Folder Open & Smart Upload
 const MAX_IMG_BYTES=5*1024*1024;
 const MAX_PDF_BYTES=15*1024*1024;
 const drv={url:"",secret:"",folderId:""};
 function showBoxMsg(el,msg,type="info"){
   if(!el)return;
-  el.textContent=msg;
-  el.style.display="block";
+  el.textContent=msg;el.style.display="block";
   if(type==="ok"){el.style.background="#ecfdf5";el.style.color="#047857";el.style.border="1px solid #a7f3d0"}
   else if(type==="err"){el.style.background="#fff1f2";el.style.color="#be123c";el.style.border="1px solid #fecdd3"}
   else{el.style.background="#f1f5f9";el.style.color="#334155";el.style.border="1px solid #cbd5e1"}
@@ -1698,10 +2009,7 @@ async function loadDrive(){
 }
 $("#dSave").onclick=async()=>{
   const u=$("#dUrl").value.trim(),sec=$("#dSec").value.trim(),fid=gid($("#dFid").value.trim())||$("#dFid").value.trim();
-  if(u&&/\/(edit|dev)(\?|$)/i.test(u)){
-    showBoxMsg($("#dMsg"),"Use the deployed /exec URL (Deploy > Web app), NOT /edit or /dev.","err");
-    return;
-  }
+  if(u&&/\/(edit|dev)(\?|$)/i.test(u)){showBoxMsg($("#dMsg"),"Use the deployed /exec URL (Deploy > Web app), NOT /edit or /dev.","err");return}
   drv.url=u;drv.secret=sec;if(fid)drv.folderId=fid;
   await setDoc(doc(db,"config","drive"),drv);
   showBoxMsg($("#dMsg"),"Drive settings saved to database.","ok");
@@ -1716,7 +2024,7 @@ $("#dTest").onclick=async()=>{
     const fidParam=gid($("#dFid")?.value.trim()||"")||"";
     const resp=await fetch(u+(u.includes("?")?"&":"?")+"ping=1&secret="+encodeURIComponent(sec)+(fidParam?"&folderId="+encodeURIComponent(fidParam):""),{redirect:"follow"});
     const txt=await resp.text();
-    let r;try{r=JSON.parse(txt)}catch(_){throw new Error("Non-JSON response — check: (1) Who has access is 'Anyone', (2) Script is authorized, (3) FOLDER_ID belongs to your Google account.")}
+    let r;try{r=JSON.parse(txt)}catch(_){throw new Error("Non-JSON response — check Web App deployment & 'Anyone' access.")}
     if(r.ok){
       if(r.folderId){drv.folderId=r.folderId;$("#dFid").value=r.folderId}
       showBoxMsg(dm,`Connected to Drive folder: "${r.folder}" (ID: ${r.folderId}). Click "Save Settings" to store it.`,"ok");
@@ -1724,10 +2032,7 @@ $("#dTest").onclick=async()=>{
     }else{
       showBoxMsg(dm,"Drive error: "+(r.error||"Wrong secret"),"err");
     }
-  }catch(x){
-    const extra=/failed to fetch/i.test(x.message)?" — Apps Script থেকে CORS/Error পেজ এসেছে। চেক করুন: (1) Code.gs-এ FOLDER_ID-তে পুরো URL নয়, শুধু ID বা নতুন drive-upload.gs বসানো আছে কি না, (2) Deploy > Manage deployments > Edit > Version: New version দেওয়া হয়েছে কি না, (3) Who has access: Anyone সিলেক্ট করা আছে কি না।":"";
-    showBoxMsg(dm,"Connection failed: "+x.message+extra,"err");
-  }
+  }catch(x){showBoxMsg(dm,"Connection failed: "+x.message,"err")}
 };
 
 async function openDriveFolder(){
@@ -1737,31 +2042,292 @@ async function openDriveFolder(){
       toast("Fetching Drive folder link...");
       const resp=await fetch(drv.url+(drv.url.includes("?")?"&":"?")+"ping=1&secret="+encodeURIComponent(drv.secret),{redirect:"follow"});
       const r=await resp.json();
-      if(r.ok&&r.folderId){
-        fid=r.folderId;drv.folderId=fid;
-        if($("#dFid"))$("#dFid").value=fid;
-        await setDoc(doc(db,"config","drive"),drv,{merge:true});
-      }
+      if(r.ok&&r.folderId){fid=r.folderId;drv.folderId=fid;if($("#dFid"))$("#dFid").value=fid;await setDoc(doc(db,"config","drive"),drv,{merge:true})}
     }catch(_){}
   }
-  if(fid){
-    window.open(`https://drive.google.com/drive/folders/${encodeURIComponent(fid)}`,"_blank","noopener");
-  }else{
-    view("S");
-    showBoxMsg($("#dMsg"),"Drive Folder ID পাওয়া যায়নি। Apps Script URL দিয়ে Test Connection / Save করুন অথবা Folder ID বসান।","err");
-    toast("Configure Drive settings first");
-  }
+  if(fid)window.open(`https://drive.google.com/drive/folders/${encodeURIComponent(fid)}`,"_blank","noopener");
+  else{view("S");showBoxMsg($("#dMsg"),"Configure Drive URL / Folder ID first.","err");toast("Configure Drive settings first")}
 }
 $("#openDriveTop").onclick=openDriveFolder;
 $("#openDriveSett").onclick=openDriveFolder;
 
-const fileToBase64=f=>new Promise((res,rej)=>{
-  const fr=new FileReader();
-  fr.onload=()=>{const s=String(fr.result||"");res(s.includes(",")?s.split(",")[1]:s)};
-  fr.onerror=()=>rej(new Error("Could not read file"));
-  fr.readAsDataURL(f);
-});
+// ==================== BACKUP & RESTORE (LOCAL + GOOGLE DRIVE MAX 6 + MONTHLY AUTO) ====================
+function buildBackupPayload(){
+  return{
+    version:2,
+    app:"ALIM KNIT (BD) LTD. Textile R&D Database",
+    exportedAt:new Date().toISOString(),
+    totalFabrics:all.length,
+    lists,
+    fabrics:all
+  };
+}
+async function restoreBackupObject(obj){
+  if(!obj||!Array.isArray(obj.fabrics))throw new Error("Invalid backup file (missing fabrics array).");
+  const dt=obj.exportedAt?new Date(obj.exportedAt).toLocaleString("en-GB"):"Unknown date";
+  if(!confirm(`Restore ${obj.fabrics.length} fabric records from backup (${dt})?\n\nExisting matching records will be updated/merged.`))return;
+  showBoxMsg($("#bkMsg"),`Restoring ${obj.fabrics.length} records to Firestore...`,"info");
+  for(let i=0;i<obj.fabrics.length;i+=400){
+    const b=writeBatch(db);
+    obj.fabrics.slice(i,i+400).forEach(r=>{
+      const id=r.id||idOf(r.ref||("rec_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)));
+      const data={...r};delete data.id;
+      b.set(doc(db,"fabrics",id),data,{merge:true});
+    });
+    await b.commit();
+    toast(`Restoring ${Math.min(i+400,obj.fabrics.length)}/${obj.fabrics.length}...`);
+  }
+  if(obj.lists){
+    lists={...lists,...obj.lists};
+    await setDoc(doc(db,"config","lists"),lists);
+  }
+  await loadFabrics();
+  showBoxMsg($("#bkMsg"),`Successfully restored ${obj.fabrics.length} fabric records.`,"ok");
+  toast("Backup restored successfully");
+}
 
+$("#bkLocalExp").onclick=()=>{
+  const payload=buildBackupPayload();
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`AK_RD_Backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast(`Local backup exported (${all.length} records)`);
+};
+$("#bkLocalImp").onclick=()=>$("#bkLocalFile").click();
+$("#bkLocalFile").onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f)return;
+  try{const txt=await f.text();await restoreBackupObject(JSON.parse(txt))}
+  catch(x){showBoxMsg($("#bkMsg"),"Restore failed: "+x.message,"err");toast("Restore failed: "+x.message)}
+};
+
+function renderDriveBackupsTable(list){
+  $("#bkCountBadge").innerHTML=`<i class="ti ti-cloud-check"></i>${list.length} / 6 Drive Backups`;
+  const tb=$("#bkDriveTbl tbody");
+  if(!list.length){
+    tb.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--mute);padding:16px">No backups found in Google Drive yet.</td></tr>`;
+    return;
+  }
+  tb.innerHTML=list.map(b=>`<tr>
+    <td><b>${e(b.name)}</b></td>
+    <td>${b.isAuto?'<span class="pill ok">Monthly Auto</span>':'<span class="pill">Manual</span>'}</td>
+    <td class="num">${fmt(b.createdAt)}</td>
+    <td class="num">${fmtBytes(b.size||0)}</td>
+    <td style="text-align:right;white-space:nowrap">
+      <a class="b sm ghost" href="${e(b.url)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Open</a>
+      <button type="button" class="b sm accent" data-bk-restore="${e(b.id)}" data-bk-name="${e(b.name)}"><i class="ti ti-database-import"></i>Restore</button>
+      <button type="button" class="b sm icon danger" data-bk-del="${e(b.id)}" title="Delete Backup"><i class="ti ti-trash"></i></button>
+    </td>
+  </tr>`).join("");
+}
+
+async function loadDriveBackups(showToast=true){
+  if(!drv.url){
+    if(showToast)toast("Configure Google Drive URL first.");
+    return;
+  }
+  try{
+    const dMeta=await getDoc(doc(db,"config","backup")).catch(()=>null);
+    if(dMeta&&dMeta.exists()&&dMeta.data().lastAutoMonth){
+      $("#bkAutoMonthBadge").textContent="Auto: "+dMeta.data().lastAutoMonth;
+    }
+    const resp=await fetch(`${drv.url}?action=backupList&secret=${encodeURIComponent(drv.secret)}`,{redirect:"follow"});
+    const r=await resp.json();
+    if(!r.ok)throw new Error(r.error||"Failed to load backups");
+    renderDriveBackupsTable(r.backups||[]);
+    if(showToast)toast(`Loaded ${(r.backups||[]).length} backup(s) from Drive`);
+  }catch(x){
+    if(showToast)showBoxMsg($("#bkMsg"),"Drive backup list failed: "+x.message,"err");
+  }
+}
+
+async function saveBackupToDrive({isAuto=false,silent=false}={}){
+  if(!drv.url){if(!silent)toast("Configure Google Drive URL first.");return null}
+  const now=new Date(),ym=now.toISOString().slice(0,7);
+  const name=isAuto?`AK_AutoBackup_${ym}.json`:`AK_Backup_${ym}-${String(now.getDate()).padStart(2,"0")}_${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}.json`;
+  if(!silent)showBoxMsg($("#bkMsg"),`Saving ${name} to Google Drive (max 6 retained)...`,"info");
+  const resp=await fetch(drv.url,{
+    method:"POST",redirect:"follow",
+    body:JSON.stringify({action:"backupSave",secret:drv.secret,name,replaceSameName:isAuto,content:JSON.stringify(buildBackupPayload())})
+  });
+  const r=await resp.json();
+  if(!r.ok)throw new Error(r.error||"Backup failed");
+  renderDriveBackupsTable(r.backups||[]);
+  if(!silent)showBoxMsg($("#bkMsg"),`Saved "${r.name}" (${r.remaining}/6 backups in Drive${r.deletedOld?`, ${r.deletedOld} oldest removed`:""}).`,"ok");
+  return r;
+}
+
+async function checkMonthlyAutoBackup(){
+  if(!drv.url||!all.length)return;
+  const ym=new Date().toISOString().slice(0,7);
+  try{
+    const snap=await getDoc(doc(db,"config","backup"));
+    const lastMonth=snap.exists()?snap.data().lastAutoMonth:"";
+    const lastAt=snap.exists()?(snap.data().lastAutoAt||0):0;
+    if(lastAt)localStorage.setItem("ak_auto_bk_ts",String(lastAt));
+    if(lastMonth===ym){$("#bkAutoMonthBadge").textContent="Auto: "+ym;return}
+    const r=await saveBackupToDrive({isAuto:true,silent:true});
+    if(r){
+      const now=Date.now();
+      localStorage.setItem("ak_auto_bk_ts",String(now));
+      await setDoc(doc(db,"config","backup"),{lastAutoMonth:ym,lastAutoAt:now,lastBackupName:r.name},{merge:true});
+      $("#bkAutoMonthBadge").textContent="Auto: "+ym;
+      toast(`Monthly auto-backup saved to Drive (${r.remaining}/6)`);
+    }
+  }catch(_){}
+}
+
+$("#bkDriveNow").onclick=async()=>{
+  const btn=$("#bkDriveNow");btn.disabled=true;
+  try{await saveBackupToDrive({isAuto:false,silent:false});toast("Drive backup saved")}
+  catch(x){showBoxMsg($("#bkMsg"),"Drive backup failed: "+x.message,"err");toast("Drive backup failed")}
+  finally{btn.disabled=false}
+};
+$("#bkDriveListBtn").onclick=()=>loadDriveBackups(true);
+$("#bkDriveTbl").onclick=async ev=>{
+  const rb=ev.target.closest("button[data-bk-restore]");
+  if(rb){
+    rb.disabled=true;showBoxMsg($("#bkMsg"),`Fetching "${rb.dataset.bkName}" from Google Drive...`,"info");
+    try{
+      const resp=await fetch(`${drv.url}?action=backupGet&secret=${encodeURIComponent(drv.secret)}&id=${encodeURIComponent(rb.dataset.bkRestore)}`,{redirect:"follow"});
+      const r=await resp.json();
+      if(!r.ok)throw new Error(r.error||"Fetch failed");
+      await restoreBackupObject(JSON.parse(r.content));
+    }catch(x){showBoxMsg($("#bkMsg"),"Restore failed: "+x.message,"err");toast("Restore failed")}
+    finally{rb.disabled=false}
+    return;
+  }
+  const dbBtn=ev.target.closest("button[data-bk-del]");
+  if(dbBtn&&confirm("Move this backup file to Google Drive Trash?")){
+    try{
+      const resp=await fetch(drv.url,{method:"POST",redirect:"follow",body:JSON.stringify({action:"backupDelete",secret:drv.secret,id:dbBtn.dataset.bkDel})});
+      const r=await resp.json();
+      if(r.ok){renderDriveBackupsTable(r.backups||[]);toast("Backup deleted")}
+    }catch(x){toast("Delete failed: "+x.message)}
+  }
+};
+
+// ==================== WHATSAPP-STYLE 16:10 SWATCH CROPPER & LIVE CAMERA ====================
+const cropState={img:null,scale:1,minScale:1,ox:0,oy:0,rot:0,dragging:false,lx:0,ly:0,cb:null};
+function openCropper(fileOrUrl,onDone){
+  const u=typeof fileOrUrl==="string"?fileOrUrl:URL.createObjectURL(fileOrUrl);
+  const im=new Image();
+  im.onload=()=>{
+    if(typeof fileOrUrl!=="string")URL.revokeObjectURL(u);
+    cropState.img=im;cropState.rot=0;cropState.cb=onDone;
+    $("#cropDlg").showModal();
+    initCropGeometry();
+  };
+  im.onerror=()=>{if(typeof fileOrUrl!=="string")URL.revokeObjectURL(u);toast("Unsupported image")};
+  im.src=u;
+}
+function getCropFrame(){
+  const cvs=$("#cropCanvas"),st=$("#cropStage");
+  cvs.width=st.clientWidth||600;cvs.height=st.clientHeight||360;
+  const fw=Math.min(cvs.width*0.86,(cvs.height*0.82)*1.6);
+  const fh=fw/1.6;
+  return{cw:cvs.width,ch:cvs.height,fx:(cvs.width-fw)/2,fy:(cvs.height-fh)/2,fw,fh};
+}
+function initCropGeometry(){
+  const {fw,fh}=getCropFrame();
+  const iw=(cropState.rot%180===0)?cropState.img.naturalWidth:cropState.img.naturalHeight;
+  const ih=(cropState.rot%180===0)?cropState.img.naturalHeight:cropState.img.naturalWidth;
+  const minS=Math.max(fw/iw,fh/ih);
+  cropState.minScale=minS;cropState.scale=minS;cropState.ox=0;cropState.oy=0;
+  $("#cropZoom").value=1;
+  drawCropCanvas();
+}
+function clampCropOffsets(){
+  const {fw,fh}=getCropFrame();
+  const iw=(cropState.rot%180===0)?cropState.img.naturalWidth:cropState.img.naturalHeight;
+  const ih=(cropState.rot%180===0)?cropState.img.naturalHeight:cropState.img.naturalWidth;
+  const maxX=Math.max(0,(iw*cropState.scale-fw)/2);
+  const maxY=Math.max(0,(ih*cropState.scale-fh)/2);
+  cropState.ox=Math.max(-maxX,Math.min(maxX,cropState.ox));
+  cropState.oy=Math.max(-maxY,Math.min(maxY,cropState.oy));
+}
+function drawCropCanvas(){
+  if(!cropState.img)return;
+  clampCropOffsets();
+  const {cw,ch,fx,fy,fw,fh}=getCropFrame();
+  const ctx=$("#cropCanvas").getContext("2d");
+  ctx.clearRect(0,0,cw,ch);ctx.fillStyle="#090d16";ctx.fillRect(0,0,cw,ch);
+
+  ctx.save();
+  ctx.translate(cw/2+cropState.ox,ch/2+cropState.oy);
+  ctx.rotate(cropState.rot*Math.PI/180);
+  ctx.scale(cropState.scale,cropState.scale);
+  ctx.drawImage(cropState.img,-cropState.img.naturalWidth/2,-cropState.img.naturalHeight/2);
+  ctx.restore();
+
+  // Dim outside 16:10 frame (WhatsApp style)
+  ctx.fillStyle="rgba(9,13,22,0.68)";
+  ctx.fillRect(0,0,cw,fy);
+  ctx.fillRect(0,fy+fh,cw,ch-(fy+fh));
+  ctx.fillRect(0,fy,fx,fh);
+  ctx.fillRect(fx+fw,fy,cw-(fx+fw),fh);
+
+  // Frame border + thirds grid + corner handles
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.strokeRect(fx,fy,fw,fh);
+  ctx.strokeStyle="rgba(255,255,255,0.28)";ctx.lineWidth=1;
+  for(let k=1;k<=2;k++){
+    ctx.beginPath();ctx.moveTo(fx+fw*k/3,fy);ctx.lineTo(fx+fw*k/3,fy+fh);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(fx,fy+fh*k/3);ctx.lineTo(fx+fw,fy+fh*k/3);ctx.stroke();
+  }
+}
+const cSt=$("#cropStage");
+cSt.addEventListener("pointerdown",ev=>{cropState.dragging=true;cropState.lx=ev.clientX;cropState.ly=ev.clientY;cSt.setPointerCapture(ev.pointerId)});
+cSt.addEventListener("pointermove",ev=>{if(!cropState.dragging)return;cropState.ox+=ev.clientX-cropState.lx;cropState.oy+=ev.clientY-cropState.ly;cropState.lx=ev.clientX;cropState.ly=ev.clientY;drawCropCanvas()});
+cSt.addEventListener("pointerup",()=>cropState.dragging=false);
+cSt.addEventListener("pointercancel",()=>cropState.dragging=false);
+$("#cropZoom").oninput=ev=>{cropState.scale=cropState.minScale*(+ev.target.value);drawCropCanvas()};
+$("#cropRotate").onclick=()=>{cropState.rot=(cropState.rot+90)%360;initCropGeometry()};
+$("#cropReset").onclick=()=>initCropGeometry();
+$("#cropApply").onclick=()=>{
+  const {cw,ch,fx,fy,fw,fh}=getCropFrame();
+  const outW=1200,outH=750,ratio=outW/fw;
+  const out=document.createElement("canvas");out.width=outW;out.height=outH;
+  const ctx=out.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,outW,outH);
+  ctx.translate((cw/2+cropState.ox-fx)*ratio,(ch/2+cropState.oy-fy)*ratio);
+  ctx.rotate(cropState.rot*Math.PI/180);
+  ctx.scale(cropState.scale*ratio,cropState.scale*ratio);
+  ctx.drawImage(cropState.img,-cropState.img.naturalWidth/2,-cropState.img.naturalHeight/2);
+  out.toBlob(blob=>{
+    const f=new File([blob],"swatch_16x10.jpg",{type:"image/jpeg"});
+    const preview=out.toDataURL("image/jpeg",.88);
+    $("#cropDlg").close();
+    if(cropState.cb)cropState.cb(f,preview);
+  },"image/jpeg",0.9);
+};
+
+// Live Camera with 16:10 Guide Overlay
+let camStream=null,camCallback=null;
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+async function openSwatchCamera(onCropped,fallbackInput){
+  camCallback=onCropped;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fallbackInput.click();return}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1600},height:{ideal:1000}}});
+    $("#camVideo").srcObject=camStream;
+    $("#camDlg").showModal();
+  }catch(_){fallbackInput.click()}
+}
+$("#camSnap").onclick=()=>{
+  const v=$("#camVideo"),c=document.createElement("canvas");
+  c.width=v.videoWidth||1280;c.height=v.videoHeight||800;
+  c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  const dataUrl=c.toDataURL("image/jpeg",.94);
+  stopCam();$("#camDlg").close();
+  openCropper(dataUrl,camCallback);
+};
+
+// File Upload Helpers
+const fileToBase64=f=>new Promise((res,rej)=>{
+  const fr=new FileReader();fr.onload=()=>{const s=String(fr.result||"");res(s.includes(",")?s.split(",")[1]:s)};fr.onerror=()=>rej(new Error("Could not read file"));fr.readAsDataURL(f);
+});
 const shrink=(f,maxDim=1400,q=0.88,outMime="image/jpeg")=>new Promise((res,rej)=>{
   const i=new Image(),u=URL.createObjectURL(f);
   i.onload=()=>{
@@ -1772,65 +2338,44 @@ const shrink=(f,maxDim=1400,q=0.88,outMime="image/jpeg")=>new Promise((res,rej)=
     ctx.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
     res(c.toDataURL(outMime,q).split(",")[1]);
   };
-  i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Unsupported image format (use JPG, PNG, or WebP)"))};
+  i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Unsupported image format"))};
   i.src=u;
 });
 
 async function prepareFileForUpload(f){
   const isPdfFile=f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");
   if(isPdfFile){
-    if(f.size>MAX_PDF_BYTES)throw new Error(`PDF "${f.name}" (${(f.size/1048576).toFixed(1)} MB) exceeds 15 MB limit.`);
+    if(f.size>MAX_PDF_BYTES)throw new Error(`PDF "${f.name}" exceeds 15 MB limit.`);
     return{base64:await fileToBase64(f),mime:"application/pdf",ext:".pdf",isPdf:true};
   }
   const isPng=f.type==="image/png"||/\.png$/i.test(f.name||"");
   const isImg=f.type.startsWith("image/")||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||"");
-  if(!isImg)throw new Error("Only Images (JPG/PNG/WebP up to 5 MB) and PDFs (up to 15 MB) are supported.");
-
-  // Preserve original lossless file when already <= 1.8 MB
+  if(!isImg)throw new Error("Only Images (<= 5 MB) and PDFs (<= 15 MB) are supported.");
   if(f.size<=1.8*1024*1024){
-    const b64=await fileToBase64(f);
-    const mime=f.type||(isPng?"image/png":"image/jpeg");
+    const b64=await fileToBase64(f),mime=f.type||(isPng?"image/png":"image/jpeg");
     return{base64:b64,mime,ext:isPng?".png":".jpg",isPdf:false};
   }
-  // Adaptive high-quality compression to stay sharp and strictly <= 5 MB
   const attempts=isPng
     ?[{d:2200,q:0.92,m:"image/png"},{d:1800,q:0.9,m:"image/jpeg"},{d:1500,q:0.82,m:"image/jpeg"},{d:1200,q:0.74,m:"image/jpeg"}]
     :[{d:2200,q:0.90,m:"image/jpeg"},{d:1900,q:0.84,m:"image/jpeg"},{d:1600,q:0.78,m:"image/jpeg"},{d:1280,q:0.70,m:"image/jpeg"}];
   for(const a of attempts){
     const b64=await shrink(f,a.d,a.q,a.m);
-    const approxBytes=Math.ceil(b64.length*0.75);
-    if(approxBytes<=MAX_IMG_BYTES){
-      return{base64:b64,mime:a.m,ext:a.m==="image/png"?".png":".jpg",isPdf:false};
-    }
+    if(Math.ceil(b64.length*0.75)<=MAX_IMG_BYTES)return{base64:b64,mime:a.m,ext:a.m==="image/png"?".png":".jpg",isPdf:false};
   }
-  throw new Error(`Image "${f.name}" still exceeds 5 MB after compression.`);
+  throw new Error(`Image "${f.name}" exceeds 5 MB.`);
 }
 
 async function trashDriveFile(id){
   if(!id||!drv.url||/\/(edit|dev)(\?|$)/i.test(drv.url))return false;
-  try{
-    const resp=await fetch(drv.url,{method:"POST",redirect:"follow",body:JSON.stringify({action:"delete",secret:drv.secret,id})});
-    const r=await resp.json();
-    return!!r.ok;
-  }catch(_){return false}
+  try{const resp=await fetch(drv.url,{method:"POST",redirect:"follow",body:JSON.stringify({action:"delete",secret:drv.secret,id})});const r=await resp.json();return!!r.ok}catch(_){return false}
 }
 
 async function uploadOrFallback(f,refName){
   const prep=await prepareFileForUpload(f);
   if(drv.url&&!/\/(edit|dev)(\?|$)/i.test(drv.url)){
     try{
-      const resp=await fetch(drv.url,{
-        method:"POST",
-        redirect:"follow",
-        body:JSON.stringify({
-          secret:drv.secret,
-          name:safeName(refName)+"_"+Date.now()+prep.ext,
-          mimeType:prep.mime,
-          data:prep.base64
-        })
-      });
-      const txt=await resp.text();
-      const res=JSON.parse(txt);
+      const resp=await fetch(drv.url,{method:"POST",redirect:"follow",body:JSON.stringify({secret:drv.secret,name:safeName(refName)+"_"+Date.now()+prep.ext,mimeType:prep.mime,data:prep.base64})});
+      const res=JSON.parse(await resp.text());
       if(res.ok&&res.id)return{item:{id:res.id,dataUrl:"",name:f.name||res.name||"File",mime:prep.mime},mode:"drive"};
       throw new Error(res.error||"Drive error");
     }catch(driveErr){
@@ -1839,24 +2384,40 @@ async function uploadOrFallback(f,refName){
       return{item:{id:"",dataUrl:"data:image/jpeg;base64,"+smallB64,name:f.name||"Swatch",mime:"image/jpeg"},mode:"db",warn:driveErr.message};
     }
   }
-  if(prep.isPdf)throw new Error("PDF requires Google Drive connection. Configure Drive Settings first.");
+  if(prep.isPdf)throw new Error("PDF requires Google Drive connection.");
   const smallB64=await shrink(f,850,0.72,"image/jpeg");
   return{item:{id:"",dataUrl:"data:image/jpeg;base64,"+smallB64,name:f.name||"Swatch",mime:"image/jpeg"},mode:"db",warn:"Drive URL not set"};
 }
 
 // Add/Edit Fabric Dialog (#fd)
 const idOf=ref=>String(ref).trim().replace(/[\/\s]+/g,"_");
-let formPendingMain=null,formPendingDocs=[],formTrashIds=[],formRepTarget=-1;
+let formPendingSwatch=null,formPendingDocs=[],formTrashIds=[],formRepTarget=-1,origRefValue="";
+
+function renderFormSwatchPreview(){
+  const box=$("#fSwatchPreviewBox"),st=$("#fMainState"),clr=$("#fClrMain");
+  if(!box)return;
+  if(formPendingSwatch&&(formPendingSwatch.preview||formPendingSwatch.dataUrl||formPendingSwatch.id)){
+    const src=formPendingSwatch.preview||formPendingSwatch.dataUrl||iu(formPendingSwatch.id,600);
+    box.hidden=false;
+    box.innerHTML=`<img src="${src}" alt="Swatch preview"><span class="swatch-preview-tag">16:10 Top Swatch</span>`;
+    st.textContent=formPendingSwatch.file?"Cropped 16:10 swatch ready (uploads on Save)":"Main swatch attached";
+    clr.hidden=false;
+  }else{
+    box.hidden=true;box.innerHTML="";
+    st.textContent="If no Top Swatch is uploaded, Auto Technical Sketch is shown.";
+    clr.hidden=true;
+  }
+}
+
 function renderFormDocs(){
   const box=$("#fDocsList");if(!box)return;
   if(!formPendingDocs.length){
-    box.innerHTML=`<div style="font-size:11.5px;color:var(--mute)">No extra files attached. Auto-generated Technical Sketch will appear as the default document.</div>`;
+    box.innerHTML=`<div style="font-size:11.5px;color:var(--mute)">No bottom documents attached yet.</div>`;
     return;
   }
   box.innerHTML=formPendingDocs.map((d,i)=>`<div class="row sp" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;margin-top:6px;gap:8px">
     <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;flex:1">${e(d.name)}${d.id?" (Drive)":d.file?" (Ready)":""}</span>
     <div class="row" style="gap:6px;flex-shrink:0">
-      ${i===0?'<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--accent-l);color:var(--accent-d)">Main</span>':`<button type="button" class="b sm" data-fdoc-main="${i}" style="padding:3px 8px;font-size:11px;min-height:auto"><i class="ti ti-star"></i>Set Main</button>`}
       <button type="button" class="b sm" data-fdoc-rep="${i}" style="padding:3px 8px;font-size:11px;min-height:auto"><i class="ti ti-replace"></i>Replace</button>
       <button type="button" class="b sm danger" data-fdoc-rm="${i}" style="padding:3px 8px;font-size:11px;min-height:auto"><i class="ti ti-trash"></i>Delete</button>
     </div>
@@ -1865,23 +2426,30 @@ function renderFormDocs(){
 
 function openF(r){
   const isNew=!r;r=r||{};
-  formPendingMain=r.uploadedImage||null;
-  formPendingDocs=Array.isArray(r.images)?r.images.map(x=>({...x})):(Array.isArray(r.attachedDocs)?r.attachedDocs.map(x=>({...x})):[]);
+  origRefValue=r.ref||"";
+  formPendingSwatch=getMainSwatch(r);
+  formPendingDocs=getAttachedDocs(r).map(x=>({...x}));
   formTrashIds=[];formRepTarget=-1;
   $("#ft").textContent=isNew?"Add New Fabric Development":"Edit Fabric — "+r.ref;
   const typeVal=r.category||r.fabrication||"";
   const typeOpts=[...new Set([...lists.fabricTypes,...(typeVal?[typeVal]:[])])];
-  const stVal=r.devStatus||lists.statuses[0]||"Completed";
-  const stOpts=[...new Set([...lists.statuses,stVal])];
+  const stVal=isNew?(lists.statuses[0]||""):(r.devStatus||"");
+  const stOpts=[...new Set([...lists.statuses,...(stVal?[stVal]:[])])];
   const buyerVal=r.authorizedBuyer||lists.buyers[0]||"";
   const buyerOpts=[...new Set([...lists.buyers,...(buyerVal?[buyerVal]:[])])];
   const dateVal=isNew?new Date().toISOString().split("T")[0]:(parseIsoDate(r.date)||r.date||"");
   const nextRef=isNew?`OD-2026-${String(all.length+1).padStart(3,"0")}`:r.ref;
 
   $("#fields").innerHTML=`
-    <div><label>Development Code *</label><input name="ref" class="mono" value="${e(nextRef)}" ${!isNew?"readonly":""} required></div>
+    <div>
+      <label>Development Code *</label>
+      <div class="row" style="flex-wrap:nowrap;gap:6px">
+        <input name="ref" id="fRefInp" class="mono" value="${e(nextRef)}" ${!isNew?"readonly":""} required style="flex:1">
+        ${!isNew?`<button type="button" id="unlockRefBtn" class="b sm" title="Unlock Development Code (requires confirmation)"><i class="ti ti-lock-open"></i>Edit</button>`:""}
+      </div>
+    </div>
     <div><label>Development Date</label><div class="dt-wrap"><input name="date" id="fEditDate" type="date" class="${parseIsoDate(dateVal)?"":"is-empty"}" value="${e(parseIsoDate(dateVal))}"><span class="dt-ph">DD / MM / YYYY</span></div></div>
-    <div><label>Development Status</label><select name="devStatus">${stOpts.map(s=>`<option value="${e(s)}" ${stVal===s?"selected":""}>${e(s)}</option>`).join("")}</select></div>
+    <div><label>Development Status</label><select name="devStatus"><option value="">— Not Set —</option>${stOpts.map(s=>`<option value="${e(s)}" ${stVal===s?"selected":""}>${e(s)}</option>`).join("")}</select></div>
 
     <div><label>Style Number</label><input name="styleNo" value="${e(r.styleNo)}" placeholder="e.g., ST-9042"></div>
     <div><label>Batch Number</label><input name="batchNo" value="${e(r.batchNo)}" placeholder="e.g., B-261205"></div>
@@ -1917,23 +2485,31 @@ function openF(r){
       <div><label>${e(cf.label)}</label><input data-cf-id="${e(cf.id)}" value="${e((r.customValues&&r.customValues[cf.id])||"")}" placeholder="Enter ${e(cf.label)}..."></div>
     `).join("")}
 
+    <!-- TOP MAIN SWATCH SECTION (16:10 Crop + Camera) -->
     <div class="full form-box drive-grid">
       <div>
-        <label>Main Swatch Image (JPG / PNG)</label>
-        <input type="file" id="fMainImg" accept="image/*">
-        <div id="fMainState" style="font-size:11px;color:var(--mute);margin-top:4px">${formPendingMain?"Uploaded swatch photo attached":"If no JPG/PNG is uploaded, Auto Technical Sketch is shown."}</div>
-        <button type="button" id="fClrMain" class="b sm danger" style="margin-top:6px" ${formPendingMain?"":"hidden"}>Remove Uploaded Photo</button>
+        <label>1. Top Main Swatch Photo (16:10 Frame)</label>
+        <div class="row" style="gap:6px;margin-top:4px">
+          <button type="button" id="fSwUploadBtn" class="b sm accent"><i class="ti ti-photo-up"></i>Upload &amp; Crop</button>
+          <button type="button" id="fSwCamBtn" class="b sm"><i class="ti ti-camera"></i>Camera (16:10)</button>
+          <button type="button" id="fClrMain" class="b sm danger" hidden><i class="ti ti-trash"></i>Remove</button>
+        </div>
+        <input type="file" id="fMainImg" accept="image/*" hidden>
+        <input type="file" id="fMainCamInp" accept="image/*" capture="environment" hidden>
+        <div id="fSwatchPreviewBox" class="swatch-preview-box" hidden></div>
+        <div id="fMainState" style="font-size:11px;color:var(--mute);margin-top:5px"></div>
       </div>
-      <div><label>Sketch Swatch Tint</label><input name="swatchColor" type="color" value="${e(r.swatchColor||"#c87db8")}" style="height:40px;padding:3px"></div>
+      <div><label>Sketch Swatch Tint</label><input name="swatchColor" type="color" value="${e(r.swatchColor||"#0d9488")}" style="height:40px;padding:3px"></div>
       <div><label>Watermark</label><input name="watermark" value="${e(r.watermark||"alimknitbd")}"></div>
     </div>
 
+    <!-- BOTTOM ATTACHED DOCUMENTS SECTION (Strict Separation) -->
     <div class="full form-box">
-      <label style="margin-bottom:8px">Attached Documents / Swatches (Img &le; 5MB, PDF &le; 15MB)</label>
+      <label style="margin-bottom:8px">2. Bottom Attached Documents &amp; Extra Images (A4 Print Pages &bull; Img &le; 5MB, PDF &le; 15MB)</label>
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <button type="button" id="fAddDocBtn" class="b sm accent"><i class="ti ti-upload"></i>Upload Photo / PDF</button>
-        <button type="button" id="fCamDocBtn" class="b sm"><i class="ti ti-camera"></i>Take Photo</button>
-        <button type="button" id="fLinkDocBtn" class="b sm"><i class="ti ti-link"></i>Add Link</button>
+        <button type="button" id="fAddDocBtn" class="b sm primary"><i class="ti ti-upload"></i>Upload Photo / PDF</button>
+        <button type="button" id="fCamDocBtn" class="b sm"><i class="ti ti-camera"></i>Take Doc Photo</button>
+        <button type="button" id="fLinkDocBtn" class="b sm"><i class="ti ti-link"></i>Add Drive Link</button>
         <button type="button" id="fDrvFolderBtn" class="b sm"><i class="ti ti-folder-open"></i>Drive Folder</button>
         <input type="file" id="fAddDocInp" accept="image/*,.pdf,application/pdf" multiple hidden>
         <input type="file" id="fCamDocInp" accept="image/*" capture="environment" hidden>
@@ -1942,8 +2518,8 @@ function openF(r){
       <div id="fUploadMsg" style="font-size:12px;font-weight:600;display:none;padding:8px 10px;border-radius:10px;margin-top:8px"></div>
       <div id="fDocsList" style="margin-top:8px"></div>
       <div style="margin-top:8px">
-        <label>Or Paste Google Drive Image Link(s)</label>
-        <input name="imageLink" value="${e(r.imageLink)}" placeholder="Comma-separated Drive links or IDs">
+        <label>Or Paste Google Drive Document Link(s)</label>
+        <input name="imageLink" value="${e(r.imageLink)}" placeholder="Comma-separated Drive file links or IDs">
       </div>
     </div>
 
@@ -1961,28 +2537,48 @@ function openF(r){
       </div>
     </div>`;
 
+  // Multi-step permission to unlock Development Code on Edit
+  const unlockBtn=$("#unlockRefBtn");
+  if(unlockBtn){
+    unlockBtn.onclick=()=>{
+      if(!confirm("Permission 1/2: Development Code is a primary identifier. Do you really want to edit it?"))return;
+      if(!confirm("Permission 2/2: Editing this code may affect printed sheets and external references. Unlock Development Code now?"))return;
+      const inp=$("#fRefInp");inp.readOnly=false;inp.focus();inp.select();
+      inp.style.borderColor="var(--warn)";
+      unlockBtn.remove();
+      toast("Development Code unlocked — you will be asked once more on Save.");
+    };
+  }
+
   $("#fEditDate").onchange=()=>{$("#fEditDate").classList.toggle("is-empty",!$("#fEditDate").value)};
   $("#fEditDate").onclick=()=>{try{$("#fEditDate").showPicker&&$("#fEditDate").showPicker()}catch(_){}};
   $("#fVis").onchange=()=>{$("#fBuyerWrap").hidden=$("#fVis").value!=="SPECIFIC"};
-  $("#fMainImg").onchange=async ev=>{
-    const f=ev.target.files[0];if(!f)return;
-    formPendingMain={file:f,name:f.name};
-    $("#fMainState").textContent="Selected: "+f.name+" (will upload on Save)";
-    $("#fClrMain").hidden=false;
+
+  const applyCroppedSwatch=(file,preview)=>{
+    if(formPendingSwatch&&formPendingSwatch.id)formTrashIds.push(formPendingSwatch.id);
+    formPendingSwatch={file,preview,name:"Main Swatch"};
+    renderFormSwatchPreview();
   };
+  $("#fSwUploadBtn").onclick=()=>$("#fMainImg").click();
+  $("#fMainImg").onchange=$("#fMainCamInp").onchange=ev=>{
+    const f=ev.target.files[0];ev.target.value="";if(!f)return;
+    openCropper(f,applyCroppedSwatch);
+  };
+  $("#fSwCamBtn").onclick=()=>openSwatchCamera(applyCroppedSwatch,$("#fMainCamInp"));
   $("#fClrMain").onclick=()=>{
-    formPendingMain=null;$("#fMainImg").value="";
-    $("#fMainState").textContent="Reverted to Auto Technical Sketch";
-    $("#fClrMain").hidden=true;
+    if(formPendingSwatch&&formPendingSwatch.id)formTrashIds.push(formPendingSwatch.id);
+    formPendingSwatch=null;
+    renderFormSwatchPreview();
   };
+
   $("#fAddDocBtn").onclick=()=>$("#fAddDocInp").click();
   $("#fCamDocBtn").onclick=()=>$("#fCamDocInp").click();
   $("#fLinkDocBtn").onclick=()=>{
     const v=prompt("Paste Google Drive file link(s) or ID(s), separated by commas:");
     if(!v)return;
     const ids=v.split(/[,\s]+/).map(gid).filter(Boolean);
-    if(!ids.length){toast("No valid Google Drive file link/ID found (folder links are not image files).");return}
-    ids.forEach((id,i)=>formPendingDocs.push({id,dataUrl:"",name:"Drive File "+(formPendingDocs.length+i+1),mime:""}));
+    if(!ids.length){toast("No valid Google Drive file link/ID found.");return}
+    ids.forEach((id,i)=>formPendingDocs.push({id,dataUrl:"",name:"Drive Document "+(formPendingDocs.length+i+1),mime:""}));
     renderFormDocs();
     toast("Drive link(s) added — click Save Fabric to apply");
   };
@@ -1993,12 +2589,6 @@ function openF(r){
     renderFormDocs();
   };
   $("#fDocsList").onclick=ev=>{
-    const setMain=ev.target.closest("button[data-fdoc-main]");
-    if(setMain){
-      const idx=+setMain.dataset.fdocMain;
-      if(idx>0&&formPendingDocs[idx]){formPendingDocs.unshift(formPendingDocs.splice(idx,1)[0]);renderFormDocs();toast("Moved to Main (click Save Fabric)")}
-      return;
-    }
     const rep=ev.target.closest("button[data-fdoc-rep]");
     if(rep){formRepTarget=+rep.dataset.fdocRep;$("#fRepDocInp").click();return}
     const b=ev.target.closest("button[data-fdoc-rm]");if(!b)return;
@@ -2015,15 +2605,28 @@ function openF(r){
     formPendingDocs[formRepTarget]={file:f,name:f.name};
     formRepTarget=-1;renderFormDocs();
   };
+
+  renderFormSwatchPreview();
   renderFormDocs();
   $("#fd").dataset.id=r.id||"";
   $("#fd").showModal();
 }
+
 $("#add").onclick=()=>openF();
 $("#ff").onsubmit=async ev=>{
   ev.preventDefault();
   const d=Object.fromEntries(new FormData(ev.target));
-  if(!String(d.ref||"").trim()){toast("Fabric Ref No. is required.");return}
+  const refTrim=String(d.ref||"").trim();
+  if(!refTrim){toast("Fabric Ref No. is required.");return}
+  d.ref=refTrim;
+
+  const isNew=!$("#fd").dataset.id;
+  if(!isNew&&origRefValue&&refTrim!==origRefValue){
+    if(!confirm(`Final Permission: Change Development Code from "${origRefValue}" to "${refTrim}"?`))return;
+  }
+  const id=$("#fd").dataset.id||idOf(refTrim);
+  if(isNew&&all.some(r=>r.id===id)&&!confirm(`Development Code "${refTrim}" already exists. Overwrite existing record?`))return;
+
   if(!d.fabrication&&d.category)d.fabrication=d.category;
   if(d.visibility!=="SPECIFIC")d.authorizedBuyer="";
   const customValues={};
@@ -2032,46 +2635,49 @@ $("#ff").onsubmit=async ev=>{
     if(v)customValues[inp.dataset.cfId]=v;
   });
   d.customValues=customValues;
+
   const btn=$("#fdSave"),fm=$("#fUploadMsg");btn.disabled=true;btn.innerHTML='<i class="ti ti-loader-2"></i>Saving...';
   try{
-    const finalImgs=[];
-    if(formPendingMain&&formPendingMain.file){
-      showBoxMsg(fm,`Uploading main swatch: ${formPendingMain.file.name}...`,"info");
-      const out=await uploadOrFallback(formPendingMain.file,d.ref);
-      if(out.item.id){
-        finalImgs.push(out.item);
-        d.uploadedImage="";
-      }else{
-        d.uploadedImage=out.item.dataUrl;
-      }
-    }else if(typeof formPendingMain==="string"){
-      d.uploadedImage=formPendingMain;
+    // 1. Save Top Swatch Image cleanly (Drive or DB fallback)
+    if(formPendingSwatch&&formPendingSwatch.file){
+      showBoxMsg(fm,"Uploading cropped 16:10 Top Swatch...","info");
+      const out=await uploadOrFallback(formPendingSwatch.file,refTrim+"_SWATCH");
+      d.swatchImage=out.item;
+      d.uploadedImage=out.item.id?"":out.item.dataUrl;
+    }else if(formPendingSwatch){
+      d.swatchImage={id:formPendingSwatch.id||"",dataUrl:formPendingSwatch.dataUrl||"",name:formPendingSwatch.name||"Main Swatch",mime:formPendingSwatch.mime||"image/jpeg"};
+      d.uploadedImage=formPendingSwatch.id?"":(formPendingSwatch.dataUrl||"");
     }else{
+      d.swatchImage=null;
       d.uploadedImage="";
     }
+
+    // 2. Save Bottom Attached Documents cleanly (strictly separate from Top Swatch)
+    const finalDocs=[];
     for(const item of formPendingDocs){
       if(item.file){
-        showBoxMsg(fm,`Uploading ${item.file.name}...`,"info");
-        const out=await uploadOrFallback(item.file,d.ref);
-        finalImgs.push(out.item);
+        showBoxMsg(fm,`Uploading document: ${item.file.name}...`,"info");
+        const out=await uploadOrFallback(item.file,refTrim);
+        finalDocs.push(out.item);
       }else{
-        finalImgs.push({id:item.id||"",dataUrl:item.dataUrl||"",name:item.name||"File",mime:item.mime||""});
+        finalDocs.push({id:item.id||"",dataUrl:item.dataUrl||"",name:item.name||"Document",mime:item.mime||""});
       }
     }
     for(const oldId of formTrashIds){trashDriveFile(oldId)}
-    d.images=finalImgs;
+    d.images=finalDocs;
+    d.attachedDocs=[];
     d.updatedAt=Date.now();
-    const id=$("#fd").dataset.id||idOf(d.ref);
+
     await setDoc(doc(db,"fabrics",id),d,{merge:true});
     const i=all.findIndex(r=>r.id===id);
     if(i<0)all.push({id,...d});else all[i]={...all[i],...d};
     all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
-    fill();draw();$("#fd").close();toast("Fabric record saved");
+    fill();draw();renderNotifications();$("#fd").close();toast("Fabric record saved");
   }catch(x){showBoxMsg(fm,"Save failed: "+x.message,"err");toast("Save failed: "+x.message)}
   finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i>Save Fabric'}
 };
 
-// Excel Import / Export / Template
+// ==================== EXCEL IMPORT WITH INTERACTIVE COLUMN PERMISSION & MAPPING ====================
 const norm=h=>{
   h=String(h||"").toUpperCase().replace(/\s+/g," ").trim();
   if(h==="ZZZ"||h==="STATUS")return"zzz";
@@ -2100,38 +2706,128 @@ const norm=h=>{
   return null;
 };
 
+let pendingWb=null,pendingSheets=[];
+const IMPORT_TARGETS=[
+  ["","— Skip / Exclude Column —"],
+  ["ref","Development Code (FABRIC REF. NO.)"],
+  ["category","Fabric Type / Category"],
+  ["fabrication","Fabrication"],
+  ["composition","Composition"],
+  ["gsm","GSM"],
+  ["yarn","Yarn Count"],
+  ["gauge","Gauge & Dia"],
+  ["sl","Stitch Length (S.L)"],
+  ["l","Shrinkage L%"],
+  ["w","Shrinkage W%"],
+  ["sp","Shrinkage SP%"],
+  ["shrinkage","Shrinkage Text"],
+  ["styleNo","Style Number"],
+  ["batchNo","Batch Number"],
+  ["color","Color"],
+  ["control","Control No."],
+  ["hanger","Hanger Copy"],
+  ["buyer","Buyer / Development"],
+  ["date","Development Date"],
+  ["devStatus","Development Status"],
+  ["remarks","Remarks / Old Ref No."],
+  ["imageLink","Google Drive Image Link"],
+  ["visibility","Visibility (PUBLIC/SPECIFIC)"],
+  ["authorizedBuyer","Authorized Buyer"],
+  ["zzz","Upload Status Filter (upload)"]
+];
+
 $("#imp").onclick=()=>$("#file").click();
 $("#file").onchange=async ev=>{
   const f=ev.target.files[0];ev.target.value="";if(!f)return;
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
-    const map=new Map();let skipped=0,dup=0,noZ=[];
+    pendingWb=wb;pendingSheets=[];
+    const colSummary=new Map();
     for(const name of wb.SheetNames){
       const g=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
-      const hi=g.slice(0,10).findIndex(r=>r.some(c=>norm(c)==="ref"));if(hi<0)continue;
-      const cols=g[hi].map(norm);
-      if(!cols.includes("zzz")){noZ.push(name);continue}
-      for(const r of g.slice(hi+1)){
-        const o={};
-        cols.forEach((k,i)=>{if(k&&k!=="zzz"&&r[i]!=="")o[k]=String(r[i]).trim()});
-        if(!o.ref)continue;
-        if(String(r[cols.indexOf("zzz")]).trim().toLowerCase()!=="upload"){skipped++;continue}
-        const id=idOf(o.ref);
-        if(map.has(id))dup++;
-        map.set(id,{...o,category:o.category||name,visibility:o.visibility||"PUBLIC",updatedAt:Date.now()});
-      }
+      const hi=g.slice(0,10).findIndex(r=>r.some(c=>norm(c)==="ref"));
+      if(hi<0)continue;
+      const headers=g[hi];
+      pendingSheets.push({name,hi,headers,rows:g.slice(hi+1)});
+      headers.forEach((h,ci)=>{
+        const hTrim=String(h||"").trim();
+        if(!hTrim)return;
+        if(!colSummary.has(hTrim)){
+          const sample=(g.slice(hi+1).find(r=>String(r[ci]||"").trim()!=="")||[])[ci]||"";
+          const guess=norm(hTrim)||"";
+          colSummary.set(hTrim,{header:hTrim,sample:String(sample).slice(0,40),target:guess,include:!!guess});
+        }
+      });
     }
-    const list=[...map.entries()];
-    if(!list.length){toast("Nothing to upload. Put 'upload' in the Status column.");return}
-    if(!confirm(`Upload ${list.length} rows? (${skipped} skipped, ${dup} duplicate refs merged)`))return;
+    if(!pendingSheets.length){toast("No valid sheet found (missing FABRIC REF. NO. / Development Code column).");return}
+    const colsArr=[...colSummary.values()];
+    const unmappedCount=colsArr.filter(c=>!c.target).length;
+    $("#impSummary").textContent=`Found ${pendingSheets.length} sheet(s) & ${colsArr.length} columns`+(unmappedCount?` (${unmappedCount} unrecognized column(s) — verify whether to exclude or map below).`:". Confirm columns to import.");
+    const allOpts=IMPORT_TARGETS.concat(lists.customFields.map(cf=>["cf:"+cf.id,"Custom: "+cf.label]));
+    $("#impMapTbl").innerHTML=`<thead><tr><th>Include</th><th>Excel Column</th><th>Sample</th><th>Maps To</th></tr></thead><tbody>`+
+      colsArr.map((c,idx)=>`<tr data-imp-row="${idx}" style="${!c.target?"background:#fffbeb":""}">
+        <td><input type="checkbox" class="imp-inc" data-h="${e(c.header)}" ${c.include?"checked":""} style="width:auto;min-height:auto"></td>
+        <td><b>${e(c.header)}</b>${!c.target?'<div style="font-size:10.5px;color:var(--warn)">Unrecognized</div>':""}</td>
+        <td style="font-size:11.5px;color:var(--mute)">${e(c.sample||"—")}</td>
+        <td><select class="imp-map" data-h="${e(c.header)}" style="padding:5px 8px;font-size:12px">${allOpts.map(([v,lbl])=>`<option value="${e(v)}" ${c.target===v?"selected":""}>${e(lbl)}</option>`).join("")}</select></td>
+      </tr>`).join("")+`</tbody>`;
+    $("#impDlg").showModal();
+  }catch(x){console.error(x);toast("Failed to read Excel: "+x.message)}
+};
+
+$("#impMapTbl").onchange=ev=>{
+  const sel=ev.target.closest("select.imp-map");
+  if(sel){
+    const tr=sel.closest("tr"),cb=tr.querySelector(".imp-inc");
+    cb.checked=!!sel.value;
+  }
+};
+
+$("#impConfirm").onclick=async()=>{
+  const mapping={};
+  $("#impMapTbl").querySelectorAll("tr[data-imp-row]").forEach(tr=>{
+    const cb=tr.querySelector(".imp-inc"),sel=tr.querySelector(".imp-map");
+    if(cb.checked&&sel.value)mapping[cb.dataset.h]=sel.value;
+  });
+  if(!Object.values(mapping).includes("ref")){toast("Please map at least one column to Development Code (FABRIC REF. NO.).");return}
+  const reqUpload=$("#impRequireUpload").checked;
+  const hasZzz=Object.values(mapping).includes("zzz");
+  if(reqUpload&&!hasZzz){toast("No Status/zzz column mapped. Map Status column or uncheck 'Only import rows where Status = upload'.");return}
+
+  const map=new Map();let skipped=0,dup=0;
+  for(const sh of pendingSheets){
+    const colTargets=sh.headers.map(h=>mapping[String(h||"").trim()]||"");
+    const zIdx=colTargets.indexOf("zzz");
+    for(const r of sh.rows){
+      const o={customValues:{}};
+      colTargets.forEach((t,i)=>{
+        if(!t||t==="zzz")return;
+        const val=String(r[i]??"").trim();
+        if(!val)return;
+        if(t.startsWith("cf:"))o.customValues[t.slice(3)]=val;
+        else o[t]=val;
+      });
+      if(!o.ref)continue;
+      if(reqUpload&&zIdx>=0&&String(r[zIdx]||"").trim().toLowerCase()!=="upload"){skipped++;continue}
+      if(!Object.keys(o.customValues).length)delete o.customValues;
+      const id=idOf(o.ref);
+      if(map.has(id))dup++;
+      map.set(id,{...o,category:o.category||sh.name,visibility:o.visibility||"PUBLIC",updatedAt:Date.now()});
+    }
+  }
+  const list=[...map.entries()];
+  if(!list.length){toast("No matching rows to import.");return}
+  $("#impDlg").close();
+  if(!confirm(`Import ${list.length} rows into database? (${skipped} skipped, ${dup} duplicates merged)`))return;
+  try{
     for(let i=0;i<list.length;i+=400){
       const b=writeBatch(db);
       list.slice(i,i+400).forEach(([id,d])=>b.set(doc(db,"fabrics",id),d,{merge:true}));
       await b.commit();toast(`Uploading ${Math.min(i+400,list.length)}/${list.length}...`);
     }
     await loadFabrics();
-    toast(`Done: ${list.length} uploaded, ${skipped} skipped`+(noZ.length?`, missing Status col in: ${noZ.join(", ")}`:""));
-  }catch(x){console.error(x);toast("Import failed: "+x.message)}
+    toast(`Done: ${list.length} imported, ${skipped} skipped`);
+  }catch(x){toast("Import failed: "+x.message)}
 };
 
 const EXP_COLS=[...F,["styleNo","STYLE NO"],["batchNo","BATCH NO"],["visibility","VISIBILITY"],["authorizedBuyer","AUTHORIZED BUYER"]];
@@ -2192,18 +2888,12 @@ let editU=null;
 function openU(u){
   editU=u||null;
   $("#ut2").textContent=u?"Edit Staff / Buyer User":"Add Staff / Buyer User";
-  $("#un").value=u?.name||"";
-  $("#ue").value=u?.email||"";
-  $("#ue").readOnly=!!u;
-  $("#up").value="";
-  $("#upWrap").hidden=!!u;
-  $("#up").required=!u;
+  $("#un").value=u?.name||"";$("#ue").value=u?.email||"";$("#ue").readOnly=!!u;
+  $("#up").value="";$("#upWrap").hidden=!!u;$("#up").required=!u;
   const bOpts=[...new Set([...lists.buyers,...(u?.assignedBuyer?[u.assignedBuyer]:[])])];
   $("#ub").innerHTML=`<option value="">All Access (Internal Staff)</option>`+bOpts.map(b=>`<option value="${e(b)}">${e(b)}</option>`).join("");
   $("#ub").value=u?.assignedBuyer||"";
-  $("#ua").checked=u?u.active!==false:true;
-  $("#rst").hidden=!u;
-  $("#ud").showModal();
+  $("#ua").checked=u?u.active!==false:true;$("#rst").hidden=!u;$("#ud").showModal();
 }
 $("#addU").onclick=()=>openU();
 $("#rst").onclick=async()=>{try{await sendPasswordResetEmail(auth,editU.email);toast("Password reset email sent.")}catch(x){toast(x.message)}};
@@ -2229,6 +2919,43 @@ $("#ut").onclick=async ev=>{
   if(b.dataset.eu)openU(users.find(u=>u.id===b.dataset.eu));
   if(b.dataset.du&&confirm("Remove this user's database access?")){
     try{await deleteDoc(doc(db,"users",b.dataset.du));toast("User removed")}catch(x){toast(x.message)}
+  }
+};
+
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")&&!$("#vd").open&&!$("#fd").open&&!$("#ud").open){
+    ev.preventDefault();$("#filterCard").classList.remove("mob-panel-hidden");$("#q")?.focus();
+  }
+});
+
+// PWA Service Worker & Mobile Install Prompt
+if("serviceWorker"in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+let deferredInstallPrompt=null;
+const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+if(isIos&&!isStandalone)$("#installBtn").hidden=false;
+window.addEventListener("beforeinstallprompt",ev=>{
+  ev.preventDefault();
+  deferredInstallPrompt=ev;
+  if(!isStandalone)$("#installBtn").hidden=false;
+});
+window.addEventListener("appinstalled",()=>{
+  deferredInstallPrompt=null;
+  $("#installBtn").hidden=true;
+  toast("App installed successfully");
+});
+$("#installBtn").onclick=async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const res=await deferredInstallPrompt.userChoice;
+    if(res.outcome==="accepted")$("#installBtn").hidden=true;
+    deferredInstallPrompt=null;
+  }else if(isIos){
+    toast("iPhone/iPad: Tap Share button at bottom, then 'Add to Home Screen'.");
+  }else{
+    toast("Open browser menu (⋮) and tap 'Install app' / 'Add to Home screen'.");
   }
 };
 </script>
