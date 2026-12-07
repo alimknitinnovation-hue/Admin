@@ -460,6 +460,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
       </div>
       <div class="row" style="gap:6px;flex-wrap:nowrap">
         <button type="button" class="b icon" id="topSearchBtn" title="Search &amp; Filters" aria-label="Search"><i class="ti ti-search"></i></button>
+        <button type="button" class="b icon" id="syncBtn" title="Sync Latest Updates" aria-label="Sync"><i class="ti ti-refresh"></i></button>
         <div class="notif-wrap">
           <button type="button" class="b icon" id="notifBtn" title="Notifications &amp; Activity" aria-label="Notifications"><i class="ti ti-bell"></i></button>
           <span class="notif-badge" id="notifBadge" hidden>0</span>
@@ -479,7 +480,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
           <button class="b icon" id="tabF" title="Fabrics Database" aria-label="Fabrics"><i class="ti ti-database"></i></button>
           <button class="b icon" id="tabS" title="Settings &amp; Backups" aria-label="Settings"><i class="ti ti-settings"></i></button>
         </div>
-        <button type="button" class="b icon" id="installBtn" title="Install App on Device" aria-label="Install App" hidden><i class="ti ti-device-mobile-down"></i></button>
+        <button type="button" class="b icon" id="installBtn" title="Install App on Device" aria-label="Install App"><i class="ti ti-device-mobile-down"></i></button>
         <button class="b icon accent" id="addTop" title="Add New Fabric" aria-label="Add Fabric"><i class="ti ti-plus"></i></button>
         <button class="b icon danger" id="out" title="Logout" aria-label="Logout"><i class="ti ti-logout"></i></button>
       </div>
@@ -619,7 +620,10 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
             <b style="font-size:15.5px">Staff &amp; Buyer User Management</b>
             <div style="font-size:12px;color:var(--mute)">Manage accounts, active status, buyer visibility scope, and live presence. (<span id="sOn" class="num">0</span> online now)</div>
           </div>
-          <button class="b accent" id="addU"><i class="ti ti-user-plus"></i>Add User</button>
+          <div class="row">
+            <button class="b sm" type="button" id="refreshUsersBtn"><i class="ti ti-refresh"></i>Refresh</button>
+            <button class="b accent" id="addU"><i class="ti ti-user-plus"></i>Add User</button>
+          </div>
         </div>
         <div class="sc"><table id="ut"></table></div>
       </div>
@@ -873,8 +877,9 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeAppCheck,ReCaptchaV3Provider,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if(window.pdfjsLib){
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -882,7 +887,27 @@ if(window.pdfjsLib){
 
 const cfg={apiKey:"AIzaSyBmTUyAU6G3OADmoBkFLwDg7wXJHIW-SNs",authDomain:"alim-knit-bd-ltd.firebaseapp.com",projectId:"alim-knit-bd-ltd",storageBucket:"alim-knit-bd-ltd.firebasestorage.app",messagingSenderId:"697316766719",appId:"1:697316766719:web:d2fb434b6cab388e89edca"};
 const ADMINS=["fund.sarder@gmail.com","alimknitinnovation@gmail.com"];
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(cfg,"sec"));
+
+// Firebase App Check Configuration (Monitor Mode first; paste Site Key from Firebase Console > App Check)
+const APP_CHECK_CFG={
+  enabled:false,        // Set true after pasting your reCAPTCHA Site Key
+  provider:"v3",        // "v3" (reCAPTCHA v3) or "enterprise" (reCAPTCHA Enterprise)
+  siteKey:""            // Paste Site Key here
+};
+if(location.hostname==="localhost"||location.hostname==="127.0.0.1"){
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
+}
+const app=initializeApp(cfg);
+let appCheck=null;
+if(APP_CHECK_CFG.enabled&&APP_CHECK_CFG.siteKey){
+  appCheck=initializeAppCheck(app,{
+    provider:APP_CHECK_CFG.provider==="enterprise"
+      ?new ReCaptchaEnterpriseProvider(APP_CHECK_CFG.siteKey)
+      :new ReCaptchaV3Provider(APP_CHECK_CFG.siteKey),
+    isTokenAutoRefreshEnabled:true
+  });
+}
+const auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(cfg,"sec"));
 
 const F=[
   ["ref","FABRIC REF. NO."],["fabrication","FABRICATION"],["composition","COMPOSITION"],["gsm","GSM"],
@@ -898,7 +923,7 @@ const safeName=s=>String(s||"export").replace(/[\\/:*?"<>|]+/g,"_").trim()||"exp
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",4500)};
 const fmt=t=>t?new Date(t).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
 const fmtBytes=b=>b<1024?b+" B":(b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(2)+" MB");
-const live=t=>t&&Date.now()-t<150000;
+const live=t=>t&&Date.now()-t<360000;
 
 let lists={
   fabricTypes:["Single Jersey","3-Thread Fleece","French Terry","1x1 Rib","2x2 Rib","Lacoste / Pique","Interlock"],
@@ -906,10 +931,51 @@ let lists={
   buyers:["H&M Group","Marks & Spencer","Zara / Inditex","Next UK"],
   customFields:[{id:"cf_season",label:"Season / Program",filterable:true}]
 };
-let all=[],users=[],sess=[],page=0,started=false;
+let all=[],users=[],sess=[],page=0,started=false,catalogMeta=null,cachedBackupMeta=null,usersLoadedAt=0,sessRefreshTimer=null,unsubMeta=null,lastSyncedTs=0;
 const PER=50;
 const imgCache=new Map();
 const pdfPagesCache=new Map();
+
+// IndexedDB Persistent Catalog Cache (per-user scoped, auto-purges other users on shared devices)
+const IDB_NAME="AK_RD_Cache_v1",IDB_STORE="catalog";
+function openIdb(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IDB_STORE))req.result.createObjectStore(IDB_STORE)};
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function idbGet(key){
+  try{
+    const idb=await openIdb();
+    return await new Promise(res=>{
+      const tx=idb.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(key);
+      tx.onsuccess=()=>res(tx.result||null);tx.onerror=()=>res(null);
+    });
+  }catch(_){return null}
+}
+async function idbSet(key,val){
+  try{
+    const idb=await openIdb();
+    await new Promise(res=>{
+      const tx=idb.transaction(IDB_STORE,"readwrite");
+      tx.objectStore(IDB_STORE).put(val,key);
+      tx.oncomplete=()=>res();tx.onerror=()=>res();
+    });
+  }catch(_){}
+}
+async function idbPurgeOthers(keepKey){
+  try{
+    const idb=await openIdb();
+    const tx=idb.transaction(IDB_STORE,"readwrite");
+    const st=tx.objectStore(IDB_STORE);
+    const keysReq=st.getAllKeys();
+    keysReq.onsuccess=()=>{
+      (keysReq.result||[]).forEach(k=>{if(k!==keepKey)st.delete(k)});
+    };
+  }catch(_){}
+}
 
 function fmtShrink(r){
   const p=[r.l,r.w,r.sp].filter(x=>x!==undefined&&x!=="");
@@ -1077,20 +1143,44 @@ onAuthStateChanged(auth,async u=>{
   $("#login").hidden=!!ok;$("#app").hidden=!ok;
   if(ok&&!started){
     started=true;
+    await idbPurgeOthers("fabrics_"+u.uid);
     await Promise.all([loadFabrics(),loadDrive()]);
     checkMonthlyAutoBackup();
     renderNotifications();
-    onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));drawUsers();renderNotifications()});
-    onSnapshot(query(collection(db,"sessions"),orderBy("start","desc"),limit(50)),s=>{sess=s.docs.map(d=>d.data());drawSess();renderNotifications()});
-    setInterval(()=>{drawUsers();drawSess()},30000);
+    if(unsubMeta){unsubMeta();unsubMeta=null}
+    unsubMeta=onSnapshot(doc(db,"config","catalogMeta"),snap=>{
+      if(!snap.exists())return;
+      const m=snap.data();
+      if((m.updatedAt||0)>lastSyncedTs){
+        loadFabrics({skipMetaRead:m});
+      }
+    });
   }
-  if(!ok)started=false;
+  if(!ok){
+    started=false;
+    if(unsubMeta){unsubMeta();unsubMeta=null}
+    clearInterval(sessRefreshTimer);sessRefreshTimer=null;
+    users=[];sess=[];all=[];usersLoadedAt=0;lastSyncedTs=0;
+  }
 });
 
 // Tabs & Dialogs
-const view=v=>{$("#vF").hidden=v!=="F";$("#vS").hidden=v!=="S";$("#tabF").classList.toggle("on",v==="F");$("#tabS").classList.toggle("on",v==="S");if(v==="S")loadDriveBackups(false)};
+const view=v=>{
+  $("#vF").hidden=v!=="F";$("#vS").hidden=v!=="S";
+  $("#tabF").classList.toggle("on",v==="F");$("#tabS").classList.toggle("on",v==="S");
+  if(v==="S"){
+    loadDriveBackups(false);
+    if(!usersLoadedAt||Date.now()-usersLoadedAt>60000)loadUsersAndSessions();
+  }
+};
 $("#tabF").onclick=()=>view("F");$("#tabS").onclick=()=>view("S");view("F");
 $("#addTop").onclick=()=>openF();
+$("#syncBtn").onclick=async()=>{
+  const b=$("#syncBtn");b.disabled=true;
+  try{await loadFabrics({forceCheck:true});toast("Synced with database")}
+  finally{b.disabled=false}
+};
+$("#refreshUsersBtn").onclick=()=>loadUsersAndSessions(true);
 $("#topSearchBtn").onclick=()=>{
   view("F");
   const fc=$("#filterCard");
@@ -1245,10 +1335,85 @@ function fill(){
   $("#dynFilters").querySelectorAll("input").forEach(inp=>{inp.oninput=()=>{page=0;draw()}});
 }
 
-async function loadFabrics(){
-  const s=await getDocs(collection(db,"fabrics"));
-  all=s.docs.map(d=>({id:d.id,...d.data()}));
-  all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+async function loadUsersAndSessions(showToast=false){
+  try{
+    const [uSnap,sSnap]=await Promise.all([
+      getDocs(collection(db,"users")),
+      getDocs(query(collection(db,"sessions"),orderBy("start","desc"),limit(50)))
+    ]);
+    users=uSnap.docs.map(d=>({id:d.id,...d.data()}));
+    sess=sSnap.docs.map(d=>d.data());
+    usersLoadedAt=Date.now();
+    drawUsers();drawSess();renderNotifications();
+    if(showToast)toast("Users & activity refreshed");
+  }catch(x){if(showToast)toast("Refresh failed: "+x.message)}
+}
+
+async function saveAdminCache(ts){
+  const u=auth.currentUser;if(!u)return;
+  await idbSet("fabrics_"+u.uid,{records:all,lastSyncAt:ts||Date.now(),fullSyncAt:Date.now()});
+}
+
+async function bumpCatalogMeta(deletedId=null){
+  const now=Date.now();
+  let prevDel=Array.isArray(catalogMeta?.recentDeleted)?catalogMeta.recentDeleted:[];
+  if(deletedId){
+    prevDel=[{id:deletedId,at:now},...prevDel].slice(0,40);
+  }
+  const nextMeta={
+    updatedAt:now,
+    totalCount:all.length,
+    recentDeleted:prevDel,
+    oldestDeletedAt:prevDel.length?prevDel[prevDel.length-1].at:0
+  };
+  catalogMeta=nextMeta;
+  lastSyncedTs=now;
+  try{await setDoc(doc(db,"config","catalogMeta"),nextMeta,{merge:true})}catch(_){}
+  await saveAdminCache(now);
+}
+
+async function loadFabrics({forceFull=false,skipMetaRead=null}={}){
+  const u=auth.currentUser;
+  const cacheKey=u?("fabrics_"+u.uid):"";
+  const [metaSnap,cached]=await Promise.all([
+    skipMetaRead?Promise.resolve(null):getDoc(doc(db,"config","catalogMeta")).catch(()=>null),
+    cacheKey?idbGet(cacheKey):Promise.resolve(null)
+  ]);
+  catalogMeta=skipMetaRead||((metaSnap&&metaSnap.exists())?metaSnap.data():null);
+
+  const sevenDays=7*24*60*60*1000;
+  const cacheValid=!forceFull&&cached&&Array.isArray(cached.records)&&cached.records.length>0&&(Date.now()-(cached.fullSyncAt||0)<sevenDays);
+
+  if(cacheValid&&catalogMeta){
+    const metaTs=catalogMeta.updatedAt||0;
+    if(cached.lastSyncAt>=metaTs){
+      all=cached.records;
+      lastSyncedTs=cached.lastSyncAt;
+    }else if(!catalogMeta.recentDeleted||catalogMeta.recentDeleted.length<40||(catalogMeta.oldestDeletedAt||0)<=cached.lastSyncAt){
+      const deltaSnap=await getDocs(query(collection(db,"fabrics"),where("updatedAt",">",cached.lastSyncAt)));
+      const map=new Map(cached.records.map(r=>[r.id,r]));
+      deltaSnap.docs.forEach(d=>map.set(d.id,{id:d.id,...d.data()}));
+      (catalogMeta.recentDeleted||[]).forEach(del=>{if(del.at>cached.lastSyncAt)map.delete(del.id)});
+      all=[...map.values()];
+      all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+      lastSyncedTs=metaTs;
+      await idbSet(cacheKey,{records:all,lastSyncAt:metaTs,fullSyncAt:cached.fullSyncAt||Date.now()});
+    }else{
+      const s=await getDocs(collection(db,"fabrics"));
+      all=s.docs.map(d=>({id:d.id,...d.data()}));
+      all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+      lastSyncedTs=metaTs;
+      await idbSet(cacheKey,{records:all,lastSyncAt:metaTs,fullSyncAt:Date.now()});
+    }
+  }else{
+    const s=await getDocs(collection(db,"fabrics"));
+    all=s.docs.map(d=>({id:d.id,...d.data()}));
+    all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+    const syncTs=catalogMeta?.updatedAt||Date.now();
+    lastSyncedTs=syncTs;
+    if(cacheKey)await idbSet(cacheKey,{records:all,lastSyncAt:syncTs,fullSyncAt:Date.now()});
+    if(!catalogMeta){await bumpCatalogMeta()}
+  }
   await loadLists();fill();draw();
 }
 
@@ -1453,7 +1618,8 @@ document.querySelectorAll(".dt-wrap input").forEach(el=>{
 document.querySelectorAll(".dt-clr").forEach(btn=>{
   btn.onclick=ev=>{ev.stopPropagation();const el=$(btn.dataset.clr);if(el){el.value="";syncDatePlaceholders();page=0;draw()}};
 });
-$("#q").oninput=()=>{page=0;draw()};
+let qTimer=null;
+$("#q").oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{page=0;draw()},220)};
 $("#qClr").onclick=()=>{$("#q").value="";page=0;draw()};
 ["#cat","#stt","#buy","#fMonth","#fDate"].forEach(i=>$(i).onchange=()=>{syncDatePlaceholders();page=0;draw()});
 $("#rstFilter").onclick=()=>{
@@ -1473,6 +1639,7 @@ $("#tbl").onclick=async ev=>{
     try{
       await deleteDoc(doc(db,"fabrics",b.dataset.del));
       all=all.filter(r=>r.id!==b.dataset.del);
+      await bumpCatalogMeta(b.dataset.del);
       draw();toast("Fabric deleted");
     }catch(x){toast("Delete failed: "+x.message)}
   }
@@ -2081,7 +2248,8 @@ async function restoreBackupObject(obj){
     lists={...lists,...obj.lists};
     await setDoc(doc(db,"config","lists"),lists);
   }
-  await loadFabrics();
+  await loadFabrics({forceFull:true});
+  await bumpCatalogMeta();
   showBoxMsg($("#bkMsg"),`Successfully restored ${obj.fabrics.length} fabric records.`,"ok");
   toast("Backup restored successfully");
 }
@@ -2129,8 +2297,9 @@ async function loadDriveBackups(showToast=true){
     return;
   }
   try{
-    const dMeta=await getDoc(doc(db,"config","backup")).catch(()=>null);
+    const dMeta=cachedBackupMeta?{exists:()=>true,data:()=>cachedBackupMeta}:await getDoc(doc(db,"config","backup")).catch(()=>null);
     if(dMeta&&dMeta.exists()&&dMeta.data().lastAutoMonth){
+      cachedBackupMeta=dMeta.data();
       $("#bkAutoMonthBadge").textContent="Auto: "+dMeta.data().lastAutoMonth;
     }
     const resp=await fetch(`${drv.url}?action=backupList&secret=${encodeURIComponent(drv.secret)}`,{redirect:"follow"});
@@ -2164,15 +2333,17 @@ async function checkMonthlyAutoBackup(){
   const ym=new Date().toISOString().slice(0,7);
   try{
     const snap=await getDoc(doc(db,"config","backup"));
-    const lastMonth=snap.exists()?snap.data().lastAutoMonth:"";
-    const lastAt=snap.exists()?(snap.data().lastAutoAt||0):0;
+    cachedBackupMeta=snap.exists()?snap.data():null;
+    const lastMonth=cachedBackupMeta?cachedBackupMeta.lastAutoMonth:"";
+    const lastAt=cachedBackupMeta?(cachedBackupMeta.lastAutoAt||0):0;
     if(lastAt)localStorage.setItem("ak_auto_bk_ts",String(lastAt));
     if(lastMonth===ym){$("#bkAutoMonthBadge").textContent="Auto: "+ym;return}
     const r=await saveBackupToDrive({isAuto:true,silent:true});
     if(r){
       const now=Date.now();
       localStorage.setItem("ak_auto_bk_ts",String(now));
-      await setDoc(doc(db,"config","backup"),{lastAutoMonth:ym,lastAutoAt:now,lastBackupName:r.name},{merge:true});
+      cachedBackupMeta={lastAutoMonth:ym,lastAutoAt:now,lastBackupName:r.name};
+      await setDoc(doc(db,"config","backup"),cachedBackupMeta,{merge:true});
       $("#bkAutoMonthBadge").textContent="Auto: "+ym;
       toast(`Monthly auto-backup saved to Drive (${r.remaining}/6)`);
     }
@@ -2674,6 +2845,7 @@ $("#ff").onsubmit=async ev=>{
     const i=all.findIndex(r=>r.id===id);
     if(i<0)all.push({id,...d});else all[i]={...all[i],...d};
     all.sort((a,b)=>String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true}));
+    await bumpCatalogMeta();
     fill();draw();renderNotifications();$("#fd").close();toast("Fabric record saved");
   }catch(x){showBoxMsg(fm,"Save failed: "+x.message,"err");toast("Save failed: "+x.message)}
   finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i>Save Fabric'}
@@ -2827,7 +2999,8 @@ $("#impConfirm").onclick=async()=>{
       list.slice(i,i+400).forEach(([id,d])=>b.set(doc(db,"fabrics",id),d,{merge:true}));
       await b.commit();toast(`Uploading ${Math.min(i+400,list.length)}/${list.length}...`);
     }
-    await loadFabrics();
+    await loadFabrics({forceFull:true});
+    await bumpCatalogMeta();
     toast(`Done: ${list.length} imported, ${skipped} skipped`);
   }catch(x){toast("Import failed: "+x.message)}
 };
@@ -2937,7 +3110,7 @@ if("serviceWorker"in navigator){
 let deferredInstallPrompt=null;
 const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-if(isIos&&!isStandalone)$("#installBtn").hidden=false;
+if(isStandalone)$("#installBtn").hidden=true;
 window.addEventListener("beforeinstallprompt",ev=>{
   ev.preventDefault();
   deferredInstallPrompt=ev;
