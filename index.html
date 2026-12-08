@@ -1957,7 +1957,7 @@ async function buildSpecPages(r,{forPrint=false}={}){
       <h2 class="ref-code" style="font-size:23px;margin-top:4px">${e(r.ref)}</h2>
       <p class="ref-sub" style="font-size:12px">${e(sub)}</p>
 
-      ${mainVisualHtml?`<div class="ref-visual" style="cursor:default;margin-top:10px;max-height:255px">
+      ${mainVisualHtml?`<div class="ref-visual" style="cursor:default;margin:10px auto 0;width:100%;max-width:432px;aspect-ratio:16/10">
         ${mainVisualHtml}
         <span class="ref-wm">${e(wm)}</span>
       </div>`:""}
