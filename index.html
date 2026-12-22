@@ -398,6 +398,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   }
   #tbl tbody tr:hover{background:var(--surface)}
   #tbl td{padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right}
+  #tbl td[data-column-width]{width:100%!important;min-width:0!important;max-width:none!important}
   #tbl td:first-child{padding-top:2px;padding-bottom:9px;border-bottom:1px solid var(--line);text-align:left;display:block}
   #tbl td[data-lbl]::before{content:attr(data-lbl);font-size:10.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;text-align:left;flex-shrink:0}
   #tbl td.col-act{position:static;box-shadow:none;background:transparent!important;border-bottom:0;padding-top:9px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;text-align:center}
@@ -748,6 +749,9 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
             <label class="row" style="font-size:12px;color:var(--mute);margin-bottom:8px;cursor:pointer">
               <input type="checkbox" id="newCFFilt" checked style="width:auto;min-height:auto"> Enable in Admin Filter Bar
             </label>
+            <label class="row" style="font-size:12px;color:var(--mute);margin-bottom:8px;cursor:pointer">
+              <input type="checkbox" id="newCFDrop" style="width:auto;min-height:auto"> Use a dropdown filter
+            </label>
             <div id="listCF" style="display:flex;flex-direction:column;gap:6px"></div>
           </div>
         </div>
@@ -900,6 +904,9 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
         </div>
         <label class="row"><input type="checkbox" id="columnEditorRequired" style="width:auto;min-height:auto"> Required field</label>
         <label class="row"><input type="checkbox" id="columnEditorFilterable" style="width:auto;min-height:auto"> <span id="columnEditorFilterLabel">Include in search &amp; filters</span></label>
+        <label class="row"><input type="checkbox" id="columnEditorFilterDropdown" style="width:auto;min-height:auto"> Use a dropdown in filters</label>
+        <div class="full"><label for="columnEditorWidth">Column width (px, optional)</label><input id="columnEditorWidth" type="number" min="70" max="600" step="10" placeholder="Auto width"></div>
+        <small class="full" style="color:var(--mute)">Dropdown filter options are generated from saved record values. Users can filter but cannot change these settings.</small>
       </div>
       <div id="columnEditorError" role="alert" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
     </div>
@@ -1750,26 +1757,30 @@ function drawLists(){
   $("#listBuyers").innerHTML=chips(lists.buyers,"rb");
   $("#listCF").innerHTML=lists.customFields.length
     ?lists.customFields.map((cf,i)=>`<div class="row sp" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px">
-        <span><b>${e(cf.label)}</b> <span style="font-size:10.5px;padding:2px 6px;border-radius:6px;background:var(--info-bg);color:var(--info);margin-left:4px">${cf.filterable?"Filterable":"Field Only"}</span></span>
+        <span><b>${e(cf.label)}</b> <span style="font-size:10.5px;padding:2px 6px;border-radius:6px;background:var(--info-bg);color:var(--info);margin-left:4px">${cf.filterable?(cf.filterDropdown?"Dropdown filter":"Filterable"):"Field Only"}</span></span>
         <span class="row"><button type="button" class="b ghost sm" data-ecf="${i}" title="Edit custom field"><i class="ti ti-pencil"></i></button><button type="button" class="b ghost sm danger" data-delete-fabric-custom="${e(cf.id)}" title="Permanently delete field" aria-label="Permanently delete ${e(cf.label)}"><i class="ti ti-trash"></i></button></span>
       </div>`).join("")
     :`<span style="font-size:12px;color:var(--mute)">No custom fields added.</span>`;
-  const fabricColumns=lists.fabricColumns||[];
+  const fabricColumns=orderedColumns(lists.fabricColumns||[]);
+  const activeFabricColumns=fabricColumns.filter(col=>col.archived!==true);
   const columnList=$("#listFabricColumns");
   if($("#fabricColumnSummary"))$("#fabricColumnSummary").textContent=`Manage columns · ${fabricColumns.length} total`;
   if(columnList){
     columnList.className="database-columns-grid";
     columnList.style.cssText="max-height:300px;overflow-y:auto;padding-right:4px";
-    columnList.innerHTML=fabricColumns.length?fabricColumns.map((col,i)=>`
+    columnList.innerHTML=fabricColumns.length?fabricColumns.map((col,i)=>{
+      const activeIndex=activeFabricColumns.findIndex(item=>item.id===col.id);
+      return `
       <div class="column-manager-item">
         <div style="min-width:0"><b>${e(col.label)}</b><div class="column-meta">
-          <span class="pill ${col.archived?"":"ok"}">${col.archived?"Archived":"Active"}</span><span>${e(col.type||"text")}</span>${col.id==="ref"?'<span>Identifier</span>':""}${col.required?'<span>Required</span>':""}${col.filterable?'<span>Searchable</span>':""}
+          <span class="pill ${col.archived?"":"ok"}">${col.archived?"Archived":"Active"}</span><span>${e(col.type||"text")}</span>${col.id==="ref"?'<span>Identifier</span>':""}${col.required?'<span>Required</span>':""}${col.filterable?`<span>${col.filterDropdown?"Dropdown filter":"Searchable"}</span>`:""}${col.width?`<span>${e(col.width)}px</span>`:""}
         </div></div>
         <span class="column-actions">
-          ${col.archived?`<button type="button" class="b ghost sm" data-rfabric-col="${i}" title="Restore column" aria-label="Restore ${e(col.label)}"><i class="ti ti-refresh"></i></button>`:`<button type="button" class="b ghost sm" data-edfabric-col="${i}" title="Edit column" aria-label="Edit ${e(col.label)}"><i class="ti ti-pencil"></i></button>${col.id==="ref"?"":`<button type="button" class="b ghost sm danger" data-dfabric-col="${i}" title="Archive column" aria-label="Archive ${e(col.label)}"><i class="ti ti-archive"></i></button>`}`}
+          ${col.archived?"":`<button type="button" class="b ghost sm" data-fabric-col-move="${e(col.id)}:-1" title="Move column up" aria-label="Move ${e(col.label)} up" ${activeIndex<=0?"disabled":""}><i class="ti ti-chevron-up"></i></button><button type="button" class="b ghost sm" data-fabric-col-move="${e(col.id)}:1" title="Move column down" aria-label="Move ${e(col.label)} down" ${activeIndex===activeFabricColumns.length-1?"disabled":""}><i class="ti ti-chevron-down"></i></button>`}
+          ${col.archived?`<button type="button" class="b ghost sm" data-rfabric-col="${lists.fabricColumns.indexOf(col)}" title="Restore column" aria-label="Restore ${e(col.label)}"><i class="ti ti-refresh"></i></button>`:`<button type="button" class="b ghost sm" data-edfabric-col="${lists.fabricColumns.indexOf(col)}" title="Edit column" aria-label="Edit ${e(col.label)}"><i class="ti ti-pencil"></i></button>${col.id==="ref"?"":`<button type="button" class="b ghost sm danger" data-dfabric-col="${lists.fabricColumns.indexOf(col)}" title="Archive column" aria-label="Archive ${e(col.label)}"><i class="ti ti-archive"></i></button>`}`}
           ${col.id!=="ref"&&!F.some(([id])=>id===col.id)?`<button type="button" class="b ghost sm danger" data-fabric-col-permanent="${e(col.id)}" title="Permanently delete column" aria-label="Permanently delete ${e(col.label)}"><i class="ti ti-trash"></i></button>`:""}
         </span>
-      </div>`).join(""):`<div class="empty-state" style="grid-column:1/-1">No columns configured.</div>`;
+      </div>`}).join(""):`<div class="empty-state" style="grid-column:1/-1">No columns configured.</div>`;
   }
 }
 async function saveLists(){
@@ -1784,6 +1795,72 @@ function colIdFromName(name){
   return "col_"+String(name||"column").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,32)+"_"+Date.now().toString(36);
 }
 function activeDatabase(){return databases.find(d=>d.id===activeDatabaseId)}
+function orderedColumns(columns=[]){
+  return columns.map((column,index)=>({column,index}))
+    .sort((a,b)=>{
+      const aOrder=Number.isFinite(a.column.displayOrder)?a.column.displayOrder:a.index;
+      const bOrder=Number.isFinite(b.column.displayOrder)?b.column.displayOrder:b.index;
+      return aOrder-bOrder||a.index-b.index;
+    })
+    .map(item=>item.column);
+}
+function databaseIdentifierColumn(dbDef=activeDatabase()){
+  const active=(dbDef?.columns||[]).filter(column=>column.archived!==true);
+  return active.find(column=>column.id===dbDef?.identifierColumnId)||null;
+}
+function columnWidthStyle(column){
+  const width=Number(column?.width);
+  return Number.isFinite(width)&&width>=70&&width<=600
+    ?`data-column-width="${width}" style="width:${width}px;min-width:${width}px;max-width:${width}px"`
+    :"";
+}
+async function moveDatabaseColumn(dbId,columnId,delta){
+  const dbDef=databases.find(item=>item.id===dbId);
+  if(!dbDef)return;
+  const ordered=orderedColumns(dbDef.columns||[]);
+  const active=ordered.filter(column=>column.archived!==true);
+  const index=active.findIndex(column=>column.id===columnId),target=index+delta;
+  if(index<0||target<0||target>=active.length)return;
+  const previousOrders=(dbDef.columns||[]).map(column=>[column,column.displayOrder]);
+  [active[index],active[target]]=[active[target],active[index]];
+  const archived=ordered.filter(column=>column.archived===true);
+  [...active,...archived].forEach((column,order)=>{column.displayOrder=order});
+  if(!await saveDatabaseRegistry()){
+    previousOrders.forEach(([column,order])=>{if(order===undefined)delete column.displayOrder;else column.displayOrder=order});
+    renderDatabaseManager();
+  }
+}
+async function setDatabaseIdentifier(dbId,columnId){
+  const dbDef=databases.find(item=>item.id===dbId);
+  if(!dbDef||dbDef.builtin)return;
+  if(columnId&&!dbDef.columns.some(column=>column.id===columnId&&column.archived!==true)){
+    toast("Choose an active column as the identifier.");
+    return;
+  }
+  const previous=dbDef.identifierColumnId;
+  if(columnId)dbDef.identifierColumnId=columnId;
+  else delete dbDef.identifierColumnId;
+  if(!await saveDatabaseRegistry()){
+    if(previous===undefined)delete dbDef.identifierColumnId;
+    else dbDef.identifierColumnId=previous;
+    renderDatabaseManager();
+    if(activeDatabaseId===dbId)draw();
+  }
+}
+async function moveFabricColumn(columnId,delta){
+  const ordered=orderedColumns(lists.fabricColumns||[]);
+  const active=ordered.filter(column=>column.archived!==true);
+  const index=active.findIndex(column=>column.id===columnId),target=index+delta;
+  if(index<0||target<0||target>=active.length)return;
+  const previousOrders=lists.fabricColumns.map(column=>[column,column.displayOrder]);
+  [active[index],active[target]]=[active[target],active[index]];
+  const archived=ordered.filter(column=>column.archived===true);
+  [...active,...archived].forEach((column,order)=>{column.displayOrder=order});
+  if(!await saveLists()){
+    previousOrders.forEach(([column,order])=>{if(order===undefined)delete column.displayOrder;else column.displayOrder=order});
+    drawLists();
+  }
+}
 function isFilterEnabled(field,kind){
   if(kind==="fabric")return field.filterable===true;
   if(Object.prototype.hasOwnProperty.call(field,"filterableCustomized"))return field.filterable===true;
@@ -1792,7 +1869,15 @@ function isFilterEnabled(field,kind){
 function getFilterDefinitions(){
   const db=activeDatabase();
   return (db?.columns||[]).filter(col=>col.archived!==true&&isFilterEnabled(col,"database"))
-    .map(col=>({key:"database:"+col.id,id:col.id,label:col.label,type:col.type||"text",kind:"databaseColumn"}));
+    .map(col=>({
+      key:"database:"+col.id,id:col.id,label:col.label,type:col.type||"text",
+      filterDropdown:col.filterDropdown===true,kind:"databaseColumn"
+    }));
+}
+function uniqueFilterValues(records,getValue){
+  return [...new Set(records.map(record=>getValue(record)).flatMap(value=>Array.isArray(value)?value:[value])
+    .map(value=>String(value??"").trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
 }
 function captureFilterValues(){
   const values=filterValuesByDatabase.get(renderedFilterDatabaseId)||{};
@@ -1803,7 +1888,11 @@ function renderFilterFields(){
   if(activeDatabaseId==="fabric")return;
   captureFilterValues();
   const defs=getFilterDefinitions();
-  const signature=activeDatabaseId+"|"+defs.map(def=>`${def.key}:${def.label}:${def.type}`).join("|");
+  const defsWithOptions=defs.map(def=>({
+    ...def,
+    options:def.filterDropdown?uniqueFilterValues(genericRecords,record=>record.values?.[def.id]):[]
+  }));
+  const signature=activeDatabaseId+"|"+defsWithOptions.map(def=>`${def.key}:${def.label}:${def.type}:${def.filterDropdown}:${def.options.join("\u001f")}`).join("|");
   $("#fabricStaticFilters").hidden=true;
   $("#searchLabel").textContent="Search all columns";
   $("#q").placeholder="Search records... (Press /)";
@@ -1811,12 +1900,17 @@ function renderFilterFields(){
   if(signature===renderedFilterSignature)return;
   const values=filterValuesByDatabase.get(activeDatabaseId)||{};
   const container=$("#dynFilters");
-  container.innerHTML=defs.map(def=>{
+  container.innerHTML=defsWithOptions.map(def=>{
     const controlId=("filter_"+activeDatabaseId+"_"+def.key).replace(/[^a-z0-9_-]/gi,"_");
     const type=def.type==="date"?"date":def.type==="number"?"number":"text";
+    if(def.filterDropdown)return `<div class="fg-field"><label for="${e(controlId)}">${e(def.label)}</label><select id="${e(controlId)}" data-dyn-filter="${e(def.key)}"><option value="">All ${e(def.label)}</option>${def.options.map(option=>`<option value="${e(option)}" ${values[def.key]===option?"selected":""}>${e(option)}</option>`).join("")}</select></div>`;
     return `<div class="fg-field"><label for="${e(controlId)}">${e(def.label)}</label><input id="${e(controlId)}" data-dyn-filter="${e(def.key)}" type="${type}" value="${e(values[def.key]||"")}" placeholder="${type==="date"?"":`Filter ${e(def.label)}...`}"></div>`;
   }).join("");
-  container.querySelectorAll("[data-dyn-filter]").forEach(input=>{input.oninput=()=>{page=0;draw()}});
+  container.querySelectorAll("[data-dyn-filter]").forEach(input=>{
+    const update=()=>{page=0;draw()};
+    if(input.tagName==="SELECT")input.onchange=update;
+    else input.oninput=update;
+  });
   renderedFilterDatabaseId=activeDatabaseId;
   renderedFilterSignature=signature;
 }
@@ -1838,6 +1932,12 @@ function getRecordColumnValue(record,def){
   if(def.kind==="fabricColumn"&&def.id==="fabrication")return record.fabricColumns?.[def.id]??record[def.id]??record.category??"";
   if(def.kind==="fabricColumn")return record.fabricColumns?.[def.id]??record[def.id]??record.customValues?.[def.id]??"";
   return record.values?.[def.id]??"";
+}
+function matchesColumnFilter(value,search,exact=false){
+  const values=Array.isArray(value)?value:[value];
+  return exact
+    ?values.some(item=>String(item??"").trim().toLowerCase()===search)
+    :values.map(item=>String(item??"")).join(" ").toLowerCase().includes(search);
 }
 function recordSearchText(record){
   return Object.values(record).flatMap(value=>value&&typeof value==="object"?Object.values(value):[value]).map(value=>String(value??"")).join(" ").toLowerCase();
@@ -1861,6 +1961,7 @@ async function saveDatabaseRegistry(){
     await setDoc(doc(db,"config","databaseRegistry"),{databases,updatedAt:Date.now()},{merge:true});
     renderDatabaseManager();
     renderDatabaseSwitcher();
+    draw();
     return true;
   }catch(x){
     console.error("Database settings save failed",x);
@@ -1887,19 +1988,25 @@ function renderDatabaseManager(){
     const cols=allCols.filter(c=>c.archived!==true);
     const fabricCols=(lists.fabricColumns||[]).filter(c=>c.archived!==true);
     const archived=(db.columns||[]).filter(c=>c.archived===true).length;
-    const columnRows=allCols.map((col,i)=>`<div class="column-manager-item">
+    const ordered=orderedColumns(allCols);
+    const activeOrdered=ordered.filter(col=>col.archived!==true);
+    const columnRows=ordered.map((col,i)=>{
+      const activeIndex=activeOrdered.findIndex(item=>item.id===col.id);
+      const identifier=col.id===databaseIdentifierColumn(db)?.id;
+      return `<div class="column-manager-item">
       <div style="min-width:0"><b>${e(col.label)}</b><div class="column-meta">
-        <span class="pill ${col.archived?"":"ok"}">${col.archived?"Archived":"Active"}</span><span>${e(col.type||"text")}</span>${i===0?'<span>Identifier</span>':""}${col.required?'<span>Required</span>':""}${isFilterEnabled(col,"database")?'<span>Filter</span>':""}
+        <span class="pill ${col.archived?"":"ok"}">${col.archived?"Archived":"Active"}</span><span>${e(col.type||"text")}</span>${identifier?'<span>Identifier</span>':""}${col.required?'<span>Required</span>':""}${isFilterEnabled(col,"database")?`<span>${col.filterDropdown?"Dropdown filter":"Filter"}</span>`:""}${col.width?`<span>${e(col.width)}px</span>`:""}
       </div></div>
       <span class="column-actions">
-        ${col.archived?`<button type="button" class="b ghost sm" data-db-col-restore="${e(db.id)}:${e(col.id)}" title="Restore column" aria-label="Restore ${e(col.label)}"><i class="ti ti-refresh"></i></button>`:`<button type="button" class="b ghost sm" data-db-col-edit="${e(db.id)}:${e(col.id)}" title="Edit column" aria-label="Edit ${e(col.label)}"><i class="ti ti-pencil"></i></button>${i===0?"":`<button type="button" class="b ghost sm danger" data-db-col-del="${e(db.id)}:${e(col.id)}" title="Archive column" aria-label="Archive ${e(col.label)}"><i class="ti ti-archive"></i></button>`}`}
-        ${i===0||(!col.archived&&cols.length<=1)?"":`<button type="button" class="b ghost sm danger" data-db-col-permanent="${e(db.id)}:${e(col.id)}" title="Permanently delete column" aria-label="Permanently delete ${e(col.label)}"><i class="ti ti-trash"></i></button>`}
+        ${col.archived?"":`<button type="button" class="b ghost sm" data-db-col-move="${e(db.id)}:${e(col.id)}:-1" title="Move column up" aria-label="Move ${e(col.label)} up" ${activeIndex<=0?"disabled":""}><i class="ti ti-chevron-up"></i></button><button type="button" class="b ghost sm" data-db-col-move="${e(db.id)}:${e(col.id)}:1" title="Move column down" aria-label="Move ${e(col.label)} down" ${activeIndex===activeOrdered.length-1?"disabled":""}><i class="ti ti-chevron-down"></i></button><button type="button" class="b ghost sm" data-db-col-identifier="${e(db.id)}:${e(col.id)}" title="${identifier?"Clear identifier":"Use as identifier"}" aria-label="${identifier?`Clear identifier for ${e(col.label)}`:`Set ${e(col.label)} as identifier`}"><i class="ti ti-key"></i>${identifier?"Clear ID":"Set ID"}</button>`}
+        ${col.archived?`<button type="button" class="b ghost sm" data-db-col-restore="${e(db.id)}:${e(col.id)}" title="Restore column" aria-label="Restore ${e(col.label)}"><i class="ti ti-refresh"></i></button>`:`<button type="button" class="b ghost sm" data-db-col-edit="${e(db.id)}:${e(col.id)}" title="Edit column" aria-label="Edit ${e(col.label)}"><i class="ti ti-pencil"></i></button>${identifier?"":`<button type="button" class="b ghost sm danger" data-db-col-del="${e(db.id)}:${e(col.id)}" title="Archive column" aria-label="Archive ${e(col.label)}"><i class="ti ti-archive"></i></button>`}`}
+        ${identifier||(!col.archived&&cols.length<=1)?"":`<button type="button" class="b ghost sm danger" data-db-col-permanent="${e(db.id)}:${e(col.id)}" title="Permanently delete column" aria-label="Permanently delete ${e(col.label)}"><i class="ti ti-trash"></i></button>`}
       </span>
-    </div>`).join("");
+    </div>`}).join("");
     const status=db.builtin?"Built-in":db.active===false?"Archived":"Custom";
     return `<div class="form-box database-manager-card" style="border-left:4px solid ${e(db.color||"#0d9488")}">
       <div class="row sp" style="align-items:flex-start">
-        <div><b style="font-size:14px">${e(db.name)}</b><div style="font-size:11.5px;color:var(--mute)">${status} · ${db.builtin?fabricCols.length:cols.length} active columns${archived?` · ${archived} archived`:""}</div></div>
+        <div><b style="font-size:14px">${e(db.name)}</b><div style="font-size:11.5px;color:var(--mute)">${status} · ${db.builtin?fabricCols.length:cols.length} active columns${archived?` · ${archived} archived`:""}${db.builtin?"":` · ${databaseIdentifierColumn(db)?`Identifier: ${e(databaseIdentifierColumn(db).label)}`:"No identifier selected; new records use automatic IDs"}`}</div></div>
         ${db.builtin?'<span class="pill ok">Protected</span>':`<div class="db-card-actions"><button type="button" class="b sm" data-db-edit="${e(db.id)}"><i class="ti ti-pencil"></i>Edit</button>${db.active===false?`<button type="button" class="b sm" data-db-restore="${e(db.id)}"><i class="ti ti-refresh"></i>Restore</button>`:`<button type="button" class="b sm" data-db-archive="${e(db.id)}"><i class="ti ti-archive"></i>Archive</button>`}<button type="button" class="b sm danger" data-db-del="${e(db.id)}"><i class="ti ti-trash"></i>Delete</button></div>`}
       </div>
       ${db.builtin?`<details class="db-columns"><summary id="fabricColumnSummary">Manage columns · ${fabricCols.length} total</summary><div class="db-columns-list"><div id="listFabricColumns"></div><button type="button" class="b sm accent" data-fabric-col-add><i class="ti ti-plus"></i>Add Column</button></div></details>`:`<details class="db-columns"><summary>Manage columns · ${allCols.length} total</summary><div class="db-columns-list">${columnRows||'<div style="color:var(--mute);font-size:12px;padding:8px">No columns yet.</div>'}<button type="button" class="b sm accent" data-db-col-add="${e(db.id)}" ${db.active===false?"disabled":""}><i class="ti ti-plus"></i>Add Column</button></div></details>`}
@@ -1913,27 +2020,33 @@ $("#addBuyer").onclick=()=>{const v=$("#newBuyer").value.trim();if(v&&!lists.buy
 $("#addCF").onclick=()=>{
   const label=$("#newCF").value.trim();if(!label)return;
   const id="cf_"+label.toLowerCase().replace(/[^a-z0-9]/g,"_")+"_"+Date.now().toString().slice(-3);
-  lists.customFields.push({id,label,filterable:$("#newCFFilt").checked,filterableCustomized:true});
+  const filterable=$("#newCFFilt").checked;
+  lists.customFields.push({id,label,filterable,filterDropdown:filterable&&$("#newCFDrop").checked,filterableCustomized:true});
   $("#newCF").value="";saveLists();
 };
+$("#newCFFilt").onchange=()=>{if(!$("#newCFFilt").checked)$("#newCFDrop").checked=false;$("#newCFDrop").disabled=!$("#newCFFilt").checked};
 function openColumnEditor(context){
   columnEditorContext=context;
-  const columnList=context.kind==="fabric"?lists.fabricColumns:databases.find(d=>d.id===context.dbId)?.columns||[];
   const existing=context.kind==="fabric"
     ?(context.index===undefined?null:lists.fabricColumns[context.index])
     :databases.find(d=>d.id===context.dbId)?.columns.find(c=>c.id===context.colId);
-  const identityColumn=context.kind==="fabric"
-    ?existing?.id==="ref"
-    :existing?columnList.find(c=>c.archived!==true)===existing:columnList.every(c=>c.archived===true);
+  const fixedIdentifier=context.kind==="fabric"&&existing?.id==="ref";
   $("#columnEditorTitle").textContent=existing?"Edit Column":"Add Column";
   $("#columnEditorLabel").value=existing?.label||"";
   $("#columnEditorType").value=existing?.type||"text";
   $("#columnEditorType").disabled=context.kind==="fabric"&&existing?.id==="ref";
-  $("#columnEditorRequired").checked=identityColumn||!!existing?.required;
-  $("#columnEditorRequired").disabled=identityColumn;
+  $("#columnEditorRequired").checked=fixedIdentifier||!!existing?.required;
+  $("#columnEditorRequired").disabled=fixedIdentifier;
   $("#columnEditorFilterable").checked=existing
     ?(context.kind==="fabric"?!!existing.filterable:isFilterEnabled(existing,"database"))
     :context.kind==="fabric";
+  $("#columnEditorFilterDropdown").checked=!!existing?.filterDropdown;
+  $("#columnEditorFilterDropdown").disabled=!$("#columnEditorFilterable").checked;
+  $("#columnEditorWidth").value=existing?.width??"";
+  $("#columnEditorFilterable").onchange=()=>{
+    $("#columnEditorFilterDropdown").disabled=!$("#columnEditorFilterable").checked;
+    if($("#columnEditorFilterDropdown").disabled)$("#columnEditorFilterDropdown").checked=false;
+  };
   $("#columnEditorFilterLabel").textContent=context.kind==="fabric"?"Include in search & filters":"Show as a filter";
   $("#columnEditorError").textContent="";
   $("#columnEditorDlg").showModal();
@@ -1954,12 +2067,20 @@ $("#columnEditorForm").onsubmit=async ev=>{
     $("#columnEditorError").textContent="A column with this name already exists.";
     return;
   }
-  const identityColumn=context.kind==="fabric"
-    ?existing?.id==="ref"
-    :existing?target.find(c=>c.archived!==true)===existing:target.every(c=>c.archived===true);
-  const values={label,type:$("#columnEditorType").value,required:identityColumn||$("#columnEditorRequired").checked,filterable:$("#columnEditorFilterable").checked,filterableCustomized:true,archived:false};
+  const fixedIdentifier=context.kind==="fabric"&&existing?.id==="ref";
+  const widthInput=$("#columnEditorWidth").value.trim();
+  const width=widthInput?Number(widthInput):null;
+  if(widthInput&&(!Number.isInteger(width)||width<70||width>600)){
+    $("#columnEditorError").textContent="Column width must be between 70 and 600 pixels.";
+    return;
+  }
+  const filterable=$("#columnEditorFilterable").checked;
+  const values={label,type:$("#columnEditorType").value,required:fixedIdentifier||$("#columnEditorRequired").checked,filterable,filterDropdown:filterable&&$("#columnEditorFilterDropdown").checked,width,filterableCustomized:true,archived:false};
   if(existing)Object.assign(existing,values);
-  else target.push({id:context.kind==="fabric"?"cf_"+label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")+"_"+Date.now().toString(36):colIdFromName(label),...values});
+  else{
+    const newColumn={id:context.kind==="fabric"?"cf_"+label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")+"_"+Date.now().toString(36):colIdFromName(label),...values};
+    target.push(newColumn);
+  }
   const saved=context.kind==="fabric"?await saveLists():await saveDatabaseRegistry();
   if(!saved){
     target.splice(0,target.length,...previous);
@@ -1972,6 +2093,22 @@ $("#columnEditorForm").onsubmit=async ev=>{
 };
 $("#vS").addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.fabricColMove){
+    const [columnId,delta]=b.dataset.fabricColMove.split(":");
+    void moveFabricColumn(columnId,+delta);
+    return;
+  }
+  if(b.dataset.dbColMove){
+    const [dbId,columnId,delta]=b.dataset.dbColMove.split(":");
+    void moveDatabaseColumn(dbId,columnId,+delta);
+    return;
+  }
+  if(b.dataset.dbColIdentifier){
+    const [dbId,columnId]=b.dataset.dbColIdentifier.split(":");
+    const dbDef=databases.find(database=>database.id===dbId);
+    if(dbDef)void setDatabaseIdentifier(dbId,dbDef.identifierColumnId===columnId?"":columnId);
+    return;
+  }
   if(b.dataset.rft!==undefined){if(lists.fabricTypes.length>1){lists.fabricTypes.splice(+b.dataset.rft,1);saveLists()}else toast("Keep at least one fabric type.")}
   if(b.dataset.rs!==undefined){if(lists.statuses.length>1){lists.statuses.splice(+b.dataset.rs,1);saveLists()}else toast("Keep at least one status.")}
   if(b.dataset.rb!==undefined){lists.buyers.splice(+b.dataset.rb,1);saveLists()}
@@ -1982,6 +2119,7 @@ $("#vS").addEventListener("click",ev=>{
     if(!label?.trim())return;
     cf.label=label.trim();
     cf.filterable=confirm("Show this field in the filters?");
+    cf.filterDropdown=cf.filterable&&confirm("Show its filter as a dropdown with saved values?");
     cf.filterableCustomized=true;
     saveLists();
   }
@@ -2086,14 +2224,22 @@ function columnDeleteIsProtected(context,info){
   if(!info)return true;
   if(context.kind==="database"){
     const dbDef=databases.find(d=>d.id===context.dbId);
-    return dbDef?.columns[0]?.id===context.colId||dbDef?.columns.filter(c=>c.archived!==true).length<=1;
+    return databaseIdentifierColumn(dbDef)?.id===context.colId||dbDef?.columns.filter(c=>c.archived!==true).length<=1;
   }
   return context.kind==="fabricColumn"&&(context.colId==="ref"||F.some(([id])=>id===context.colId));
 }
 function openColumnDeleteDialog(context){
   const info=columnDeleteInfo(context);
   if(!info){toast("Column is no longer available.");return}
-  if(columnDeleteIsProtected(context,info)){toast("This system identifier column is protected.");return}
+  if(columnDeleteIsProtected(context,info)){
+    if(context.kind==="database"){
+      const dbDef=databases.find(d=>d.id===context.dbId);
+      toast(databaseIdentifierColumn(dbDef)?.id===context.colId
+        ?"Clear this column's identifier setting before deleting it."
+        :"At least one active column must remain.");
+    }else toast("This system identifier column is protected.");
+    return;
+  }
   deletingColumnContext=context;
   $("#columnDeleteConfirm").disabled=false;
   $("#columnDeleteTitle").textContent=`Delete ${info.column.label}`;
@@ -2313,7 +2459,8 @@ $("#databaseManagerList").addEventListener("click",async ev=>{
   if(delCol){
     const [dbId,colId]=delCol.dataset.dbColDel.split(":");
     const db=databases.find(d=>d.id===dbId),col=db?.columns.find(c=>c.id===colId);if(!col)return;
-    if(db.columns.find(c=>c.archived!==true)===col){toast("The first identifier column must remain active.");return}
+    if(databaseIdentifierColumn(db)?.id===col.id){toast("Clear this column's identifier setting before archiving it.");return}
+    if(db.columns.filter(c=>c.archived!==true).length<=1){toast("At least one active column must remain.");return}
     if(!confirm(`Archive column "${col.label}"? Existing record data will be preserved and hidden.`))return;
     const wasArchived=col.archived;
     col.archived=true;
@@ -2350,15 +2497,24 @@ function fill(){
   const prevDyn={};
   $("#dynFilters").querySelectorAll("[data-dyn-filter]").forEach(input=>{prevDyn[input.dataset.dynFilter]=input.value});
   const dynFields=[
-    ...lists.customFields.map(cf=>({id:cf.id,label:cf.label,filterable:cf.filterable})),
-    ...(lists.fabricColumns||[]).filter(col=>col.archived!==true&&!F.some(([id])=>id===col.id)).map(col=>({id:col.id,label:col.label,filterable:col.filterable}))
+    ...lists.customFields.map(cf=>({id:cf.id,label:cf.label,filterable:cf.filterable,filterDropdown:cf.filterDropdown===true,kind:"customField"})),
+    ...orderedColumns(lists.fabricColumns||[]).filter(col=>col.archived!==true&&!["ref","date","devStatus"].includes(col.id))
+      .map(col=>({...col,kind:"fabricColumn"}))
   ];
-  $("#dynFilters").innerHTML=dynFields.filter(field=>field.filterable).map(field=>`
-    <div class="fg-field">
-      <label for="dynF_${field.id}">${e(field.label)}</label>
-      <input id="dynF_${field.id}" data-dyn-filter="${e(field.id)}" value="${e(prevDyn[field.id]||"")}" placeholder="Filter ${e(field.label)}...">
-    </div>`).join("");
-  $("#dynFilters").querySelectorAll("input").forEach(input=>{input.oninput=()=>{page=0;draw()}});
+  $("#dynFilters").innerHTML=dynFields.filter(field=>field.filterable).map(field=>{
+    const options=field.filterDropdown?uniqueFilterValues(all,record=>getRecordColumnValue(record,field)):[];
+    const control=`dynF_${field.id}`;
+    return `<div class="fg-field"><label for="${e(control)}">${e(field.label)}</label>${
+      field.filterDropdown
+        ?`<select id="${e(control)}" data-dyn-filter="${e(field.id)}"><option value="">All ${e(field.label)}</option>${options.map(option=>`<option value="${e(option)}" ${prevDyn[field.id]===option?"selected":""}>${e(option)}</option>`).join("")}</select>`
+        :`<input id="${e(control)}" data-dyn-filter="${e(field.id)}" value="${e(prevDyn[field.id]||"")}" placeholder="Filter ${e(field.label)}...">`
+    }</div>`;
+  }).join("");
+  $("#dynFilters").querySelectorAll("[data-dyn-filter]").forEach(input=>{
+    const update=()=>{page=0;draw()};
+    if(input.tagName==="SELECT")input.onchange=update;
+    else input.oninput=update;
+  });
   renderedFilterDatabaseId="fabric";
   renderedFilterSignature="fabric";
   $("#filterPanel").classList.remove("filter-search-only");
@@ -2449,9 +2605,13 @@ async function loadFabrics({forceFull=false,skipMetaRead=null}={}){
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(),c=$("#cat").value,s=$("#stt").value,b=$("#buy").value,m=$("#fMonth").value,dt=$("#fDate").value;
   const dynVals={};let activeCount=[q,c,s,b,m,dt].filter(Boolean).length;
-  lists.customFields.filter(field=>field.filterable).forEach(field=>{
+  const dynFields=[
+    ...lists.customFields.map(field=>({...field,kind:"customField"})),
+    ...orderedColumns(lists.fabricColumns||[]).filter(field=>field.archived!==true&&!["ref","date","devStatus"].includes(field.id)).map(field=>({...field,kind:"fabricColumn"}))
+  ];
+  dynFields.filter(field=>field.filterable).forEach(field=>{
     const value=($(`#dynF_${field.id}`)?.value||"").trim().toLowerCase();
-    if(value){dynVals[field.id]=value;activeCount++}
+    if(value){dynVals[field.id]={value,exact:field.filterDropdown===true};activeCount++}
   });
   $("#qClr").style.display=q?"block":"none";
   $("#rstFilter").hidden=!activeCount;
@@ -2468,9 +2628,10 @@ function filtered(){
     if(dt&&iso!==dt)return false;
     if(b==="__PUBLIC__"){if((r.visibility||"PUBLIC")!=="PUBLIC")return false}
     else if(b&&!((r.visibility==="SPECIFIC"&&r.authorizedBuyer===b)||r.buyer===b))return false;
-    for(const [fieldId,value] of Object.entries(dynVals)){
-      const fieldValue=String((r.customValues&&r.customValues[fieldId])||"").toLowerCase();
-      if(!fieldValue.includes(value))return false;
+    for(const [fieldId,filter] of Object.entries(dynVals)){
+      const field=dynFields.find(item=>item.id===fieldId);
+      const fieldValue=field?getRecordColumnValue(r,field):(r.customValues?.[fieldId]||"");
+      if(!matchesColumnFilter(fieldValue,filter.value,filter.exact))return false;
     }
     if(q){
       const customTxt=Object.values(r.customValues||{}).join(" ");
@@ -2650,7 +2811,7 @@ async function loadGenericDatabase(){
 }
 
 function genericVisibleColumns(dbDef=activeDatabase()){
-  return dbDef?(dbDef.columns||[]).filter(c=>c.archived!==true):[];
+  return dbDef?orderedColumns(dbDef.columns||[]).filter(c=>c.archived!==true):[];
 }
 let genericPendingSwatch=null,genericPendingDocs=[],genericTrashIds=[],genericRepTarget=-1;
 
@@ -2773,9 +2934,10 @@ $("#genericRecordForm").onsubmit=async ev=>{
     if(col?.required&&!val)missing=col.label;
   });
   if(missing){toast(missing+" is required.");return}
-  const first=genericVisibleColumns()[0];
-  const docId=editingGenericRecordId||idOf(values[first?.id]||`${dbDef.id}-${Date.now()}`);
-  const fileLabel=safeName(`${dbDef.name}_${values[first?.id]||docId}`);
+  const identifier=databaseIdentifierColumn(dbDef);
+  const identifierValue=identifier?String(values[identifier.id]||"").trim():"";
+  const docId=editingGenericRecordId||idOf(identifierValue||`${dbDef.id}-${Date.now()}-${Math.random().toString(36).slice(2,10)}`);
+  const fileLabel=safeName(`${dbDef.name}_${identifierValue||docId}`);
   const payload={values,updatedAt:Date.now(),databaseId:dbDef.id};
   const oldDriveIds=[...new Set(genericTrashIds)];
   btn.disabled=true;btn.innerHTML='<i class="ti ti-loader-2"></i>Saving...';
@@ -2830,7 +2992,7 @@ function renderGenericDatabase(){
   syncFilterIndicators(filters);
   const rows=genericRecords.filter(r=>{
     if(q&&!recordSearchText(r).includes(q))return false;
-    return filters.every(({def,value})=>String(getRecordColumnValue(r,def)??"").toLowerCase().includes(value));
+    return filters.every(({def,value})=>matchesColumnFilter(getRecordColumnValue(r,def),value,def.filterDropdown));
   });
   $("#cnt").textContent=`${rows.length} record${rows.length===1?"":"s"}`;
   $("#sTot").textContent=genericRecords.length;
@@ -2838,13 +3000,13 @@ function renderGenericDatabase(){
   $("#sPriv").textContent=0;
   $("#sDone").textContent=rows.filter(r=>/complet|approv|done/i.test(JSON.stringify(r.values||{}))).length;
   const visibleCols=cols.slice(0,7);
-  const head=`<thead><tr><th>Media</th>${visibleCols.map(c=>`<th>${e(c.label)}</th>`).join("")}<th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
+  const head=`<thead><tr><th>Media</th>${visibleCols.map(c=>`<th ${columnWidthStyle(c)}>${e(c.label)}</th>`).join("")}<th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
   if(!rows.length){
     $("#tbl").innerHTML=head+`<tbody><tr><td colspan="${visibleCols.length+2}" class="empty-td"><div class="empty-state"><i class="ti ti-database-off"></i>No records match the current filters.</div></td></tr></tbody>`;
   }else{
     $("#tbl").innerHTML=head+`<tbody>${rows.map(r=>{
       const sw=getMainSwatch(r),docs=getAttachedDocs(r);
-      return `<tr><td data-lbl="Media">${sw?`<span class="thumb-wrap" style="display:inline-flex;width:52px;height:40px"><img src="${imgSrc(sw,120)}" alt="Swatch" loading="lazy" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(sw.id)}',120)"></span>`:"—"}${docs.length?`<div style="font-size:10px;color:var(--mute);margin-top:3px">${docs.length} attachment${docs.length===1?"":"s"}</div>`:""}</td>${visibleCols.map((c,i)=>`<td ${i?"data-lbl=\""+e(c.label)+"\"":""}><b>${e(r.values?.[c.id]||"—")}</b></td>`).join("")}<td class="noprint col-act" style="text-align:right;white-space:nowrap"><button class="b sm primary" data-generic-view="${e(r.id)}">View Card</button><button class="b sm" data-generic-edit="${e(r.id)}">Edit</button><button class="b sm danger" data-generic-del="${e(r.id)}">Delete</button></td></tr>`;
+      return `<tr><td data-lbl="Media">${sw?`<span class="thumb-wrap" style="display:inline-flex;width:52px;height:40px"><img src="${imgSrc(sw,120)}" alt="Swatch" loading="lazy" referrerpolicy="no-referrer" onerror="window.__imgErr&&window.__imgErr(this,'${e(sw.id)}',120)"></span>`:"—"}${docs.length?`<div style="font-size:10px;color:var(--mute);margin-top:3px">${docs.length} attachment${docs.length===1?"":"s"}</div>`:""}</td>${visibleCols.map((c,i)=>`<td ${i?"data-lbl=\""+e(c.label)+"\" ":""}${columnWidthStyle(c)}><b>${e(r.values?.[c.id]||"—")}</b></td>`).join("")}<td class="noprint col-act" style="text-align:right;white-space:nowrap"><button class="b sm primary" data-generic-view="${e(r.id)}">View Card</button><button class="b sm" data-generic-edit="${e(r.id)}">Edit</button><button class="b sm danger" data-generic-del="${e(r.id)}">Delete</button></td></tr>`;
     }).join("")}</tbody>`;
   }
   $("#pg").textContent="1 / 1";
@@ -2946,30 +3108,27 @@ let curRec=null,lbZoomed=false;
 function buildSpecRows(r){
   if(Array.isArray(r.genericColumns)){
     return r.genericColumns
-      .map(col=>[col.label,r.genericValues?.[col.id]])
+      .map(col=>[col.label,r.genericValues?.[col.id],col.width])
       .filter(([,v])=>v!==undefined&&v!==null&&String(v).trim()!=="");
   }
-  const rows=[
-    ["Fabric Type",r.category||r.fabrication],
-    ["Fabrication",r.fabrication&&r.category&&r.fabrication!==r.category?r.fabrication:""],
-    ["Style / Batch No",(r.styleNo||r.batchNo)?`${r.styleNo||"-"} / ${r.batchNo||"-"}`:""],
-    ["Composition",r.composition],
-    ["Yarn Count",r.yarn],
-    ["GSM",r.gsm],
-    ["Gauge & Dia",r.gauge],
-    ["Stitch Length",r.sl],
-    ["Shrinkage (L × W × S)",fmtShrink(r)],
-    ["Color",r.color],
-    ["Control No.",r.control],
-    ["Hanger Copy",r.hanger],
-    ["Buyer / Development",r.buyer],
-    ["Remarks / Old Ref No.",r.remarks]
-  ];
+  const configured=orderedColumns(lists.fabricColumns||[]).filter(column=>column.archived!==true&&column.id!=="ref");
+  const configuredIds=new Set(configured.map(column=>column.id));
+  const rows=configured.map(column=>{
+    let value=getRecordColumnValue(r,{...column,kind:"fabricColumn"});
+    if(column.id==="fabrication")value=r.fabrication;
+    if(column.id==="shrinkage")value=r.shrinkage||fmtShrink(r);
+    return [column.label,value,column.width];
+  });
+  if(r.category)rows.push(["Fabric Type",r.category]);
+  if(r.styleNo||r.batchNo)rows.push(["Style / Batch No",`${r.styleNo||"-"} / ${r.batchNo||"-"}`]);
+  if(!configuredIds.has("shrinkage")&&!configuredIds.has("l")&&!configuredIds.has("w")&&!configuredIds.has("sp")){
+    rows.push(["Shrinkage (L × W × S)",fmtShrink(r)]);
+  }
   lists.customFields.forEach(cf=>{
     const v=r.customValues&&r.customValues[cf.id];
     if(v)rows.push([cf.label,v]);
   });
-  return rows.filter(([,v])=>v&&String(v).trim()!=="");
+  return rows.filter(([,value])=>value!==undefined&&value!==null&&String(value).trim()!=="");
 }
 
 function cardHtml(r){
@@ -2999,7 +3158,7 @@ function cardHtml(r){
     <h3 class="ref-sec-h">${isGeneric?"Database Record Details":"Fabric Design &amp; Technical Details"}</h3>
     <div class="ref-tbl-head"><div>Parameter</div><div>Value</div></div>
     <div class="ref-tbl-rows">
-      ${rows.map(([k,v])=>`<div class="ref-row"><div class="ref-k">${e(k)}</div><div class="ref-v">${e(v)}</div></div>`).join("")}
+      ${rows.map(([k,v,width])=>`<div class="ref-row" ${Number.isFinite(Number(width))&&Number(width)>=70&&Number(width)<=600?`style="grid-template-columns:minmax(0,${Math.min(Number(width),240)}px) minmax(0,1fr)"`:""}><div class="ref-k">${e(k)}</div><div class="ref-v">${e(v)}</div></div>`).join("")}
     </div>
 
     ${docs.length?`<div class="ref-docs-wrap">
@@ -3134,10 +3293,10 @@ function openGenericCard(record){
   const dbDef=activeDatabase();
   if(!record||!dbDef||dbDef.builtin)return;
   const columns=genericVisibleColumns(dbDef);
-  const first=columns[0];
+  const identifier=databaseIdentifierColumn(dbDef);
   openV({
     ...record,
-    ref:String(record.values?.[first?.id]||record.id),
+    ref:String((identifier?record.values?.[identifier.id]:"")||record.id),
     genericDatabaseName:dbDef.name,
     genericColumns:columns,
     genericValues:record.values||{}
@@ -3970,7 +4129,7 @@ function openF(r){
       <div><label>${e(cf.label)}</label><input data-cf-id="${e(cf.id)}" value="${e((r.customValues&&r.customValues[cf.id])||"")}" placeholder="Enter ${e(cf.label)}..."></div>
     `).join("")}
 
-    ${(lists.fabricColumns||[]).filter(col=>col.archived!==true&&!F.some(([id])=>id===col.id)&&!lists.customFields.some(cf=>cf.id===col.id)).map(col=>`
+    ${orderedColumns(lists.fabricColumns||[]).filter(col=>col.archived!==true&&!F.some(([id])=>id===col.id)&&!lists.customFields.some(cf=>cf.id===col.id)).map(col=>`
       <div><label>${e(col.label)}${col.required?" *":""}</label><input data-fabric-col-id="${e(col.id)}" data-fabric-col-type="${e(col.type||"text")}" value="${e((r.fabricColumns&&r.fabricColumns[col.id])||r[col.id]||"")}" ${col.required?"required":""} placeholder="Enter ${e(col.label)}..."></div>
     `).join("")}
 
@@ -4344,12 +4503,12 @@ $("#genericImpConfirm").onclick=async()=>{
       renderDatabaseManager();
       return;
     }
-    const identityColumn=genericVisibleColumns(dbDef).find(col=>!isGenericStatusHeader(col.label));
+    const identityColumn=databaseIdentifierColumn(dbDef);
     const usedIds=new Set();
     for(let i=0;i<mapRows.length;i+=400){
       const batch=writeBatch(db);
       mapRows.slice(i,i+400).forEach(values=>{
-        const base=values[identityColumn?.id];
+        const base=identityColumn?values[identityColumn.id]:"";
         const baseId=idOf(base||`${dbDef.id}-${Date.now()}-${Math.random().toString(36).slice(2)}`);
         let id=baseId,suffix=2;
         while(usedIds.has(id))id=`${baseId}_${suffix++}`;
