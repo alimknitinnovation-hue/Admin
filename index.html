@@ -1187,6 +1187,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {initializeAppCheck,ReCaptchaV3Provider,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,limit,startAfter,documentId,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 if(window.pdfjsLib){
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -1215,6 +1216,7 @@ if(APP_CHECK_CFG.enabled&&APP_CHECK_CFG.siteKey){
   });
 }
 const auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(cfg,"sec"));
+const functions=getFunctions(app);
 
 const F=[
   ["ref","FABRIC REF. NO."],["fabrication","FABRICATION"],["composition","COMPOSITION"],["gsm","GSM"],
@@ -4796,8 +4798,36 @@ $("#ut").onclick=async ev=>{
     return;
   }
   if(b.dataset.eu)openU(users.find(u=>u.id===b.dataset.eu));
-  if(b.dataset.du&&confirm("Remove this user's database access?")){
-    try{await deleteDoc(doc(db,"users",b.dataset.du));toast("User removed")}catch(x){toast(x.message)}
+  if(b.dataset.du){
+    const user=users.find(item=>item.id===b.dataset.du);
+    if(!user)return;
+    const ok=confirm(
+      `Delete "${user.name||user.email}" completely?\n\n`
+      +`This removes the Firebase Authentication login and the Firestore user profile.\n`
+      +`The action is permanent. Continue only after taking a backup.`
+    );
+    if(!ok)return;
+    const btn=b;btn.disabled=true;
+    try{
+      const deleteAdminUser=httpsCallable(functions,"deleteAdminUser");
+      const result=await deleteAdminUser({uid:user.id});
+      users=users.filter(item=>item.id!==user.id);
+      drawUsers();
+      toast(result.data?.authDeleted
+        ?"User login and profile deleted permanently."
+        :"User profile removed; Authentication account was already absent.");
+    }catch(error){
+      console.error("Admin user deletion failed",error);
+      if(error.code==="functions/not-found"){
+        toast("Server deletion is not deployed yet. Firebase Console থেকে Authentication account delete করুন; user profile এখনো remove হয়নি.");
+      }else if(error.code==="functions/permission-denied"){
+        toast("Deletion denied. Confirm this is an authorized Admin account.");
+      }else{
+        toast(`Deletion failed: ${error.message}`);
+      }
+    }finally{
+      btn.disabled=false;
+    }
   }
 };
 

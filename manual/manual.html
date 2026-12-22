@@ -262,11 +262,12 @@
             <tr><td>Unblock access</td><td>account-কে পুনরায় Active করে। আগের database permission তার মতোই থাকবে।</td></tr>
             <tr><td>Edit/Pencil</td><td>Name, buyer scope, database access, active state ও blocked message পরিবর্তন। Email সাধারণত readonly এবং Password এখানে পরিবর্তন হয় না।</td></tr>
             <tr><td>Send reset/Reset Password</td><td>Edit user dialog-এর Reset Password email পাঠায়।</td></tr>
-            <tr><td>Remove/Trash</td><td>User profile/database access record delete করবে। confirmation দিন। Firebase Authentication account নিজে সরানো না হলেও profile access হারাতে পারে।</td></tr>
+            <tr><td>Remove/Trash</td><td>Cloud delete function deployed থাকলে Firebase Authentication account এবং Firestore user profile উভয় permanent delete করবে। Function না থাকলে Account delete করা হবে না এবং warning দেখাবে।</td></tr>
             <tr><td>Refresh</td><td>Users ও last 50 sessions পুনরায় লোড।</td></tr>
           </tbody>
         </table>
         <div class="tip"><b>Block পরীক্ষার নিয়ম:</b> একটি আলাদা test account/private window ব্যবহার করুন। আগে database Access দেওয়া, পরে block/unblock করে দেখতে পারবেন।</div>
+        <div class="warn"><b>একই browser সংক্রান্ত নিয়ম:</b> একই browser tab/profile-এ Admin ও User একসঙ্গে login থাকে না। Admin Console থেকে Logout করুন; তারপর private/incognito window বা অন্য browser/profile-এ User account login করুন।</div>
       </section>
 
       <section class="card" id="maintenance">
@@ -311,6 +312,7 @@
           <tbody>
             <tr><td>Admin login হয় না</td><td>Email allowed Admin list-এ আছে কি না, password, internet এবং reset mail check করুন।</td></tr>
             <tr><td>User blocked/unblocked হয় না</td><td>User row-এর toggle এবং Firestore Rules deployed আছে কি না check করুন। User এর browser-ও access state listener-এ update পাবে।</td></tr>
+            <tr><td>User login হয় না</td><td>Firebase Authentication-এ account আছে কি না, password, account Disabled status, Maintenance ON/OFF, user profile-এর <code>active</code> এবং databaseAccess দেখুন। Login box-এর নির্দিষ্ট error ব্যবহার করুন।</td></tr>
             <tr><td>Dropdown/Filter দেখা যাচ্ছে না</td><td>Column Editor-এ Show as filter ও প্রয়োজনে Dropdown tick আছে কি না, database Save হয়েছে কি না এবং Sync refresh দিন।</td></tr>
             <tr><td>Excel import “Status upload” বলছে</td><td>হেডার exact/label অনুযায়ী <code>Status</code> আছে কি না দেখুন। Fabric import checkbox ও custom import mapping চেক করুন।</td></tr>
             <tr><td>No rows imported</td><td>অন্তত একটি mapped required header এবং row-এর data আছে কি না; custom DB row Status=upload আছে কি না।</td></tr>
