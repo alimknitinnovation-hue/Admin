@@ -495,7 +495,8 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
       </div>
     </div>
     <button class="b primary" id="go" type="submit" style="width:100%;padding:11px"><i class="ti ti-login"></i>Sign In to Console</button>
-    <p id="lerr" style="color:var(--bad);font-size:12.5px;margin:10px 0 0;min-height:18px"></p>
+    <button class="b ghost" id="adminPasswordReset" type="button" style="width:100%;margin-top:7px">Reset password</button>
+    <p id="lerr" role="status" aria-live="polite" style="color:var(--bad);font-size:12.5px;margin:10px 0 0;min-height:18px"></p>
   </form>
 </div>
 
@@ -1554,12 +1555,43 @@ function svgToPngDataUrl(svgStr,w=920,h=440){
 
 // Login & Auth
 $("#pwToggle").onclick=()=>{const p=$("#pw");const show=p.type==="password";p.type=show?"text":"password";$("#pwToggle i").className=show?"ti ti-eye-off":"ti ti-eye"};
+function adminAuthErrorMessage(error){
+  switch(error?.code){
+    case "auth/invalid-email":return"Enter a valid Admin email address.";
+    case "auth/user-not-found":return"No Firebase Authentication account exists for this email.";
+    case "auth/wrong-password":return"The password is incorrect. Use the reset email option.";
+    case "auth/invalid-credential":
+    case "auth/invalid-login-credentials":return"Email or password is incorrect. If unsure, request a reset email.";
+    case "auth/user-disabled":return"This Firebase Authentication account is disabled. Check Firebase Console.";
+    case "auth/too-many-requests":return"Too many attempts. Wait a while, then try again or request a reset email.";
+    case "auth/network-request-failed":return"Network request failed. Check your internet connection and try again.";
+    case "auth/operation-not-allowed":return"Email/password sign-in is disabled in Firebase Authentication.";
+    case "auth/unauthorized-domain":return"This site address is not authorized in Firebase Authentication settings.";
+    default:return`Sign-in failed (${error?.code||"unknown"}). Check Firebase Authentication and try again.`;
+  }
+}
 $("#loginForm").onsubmit=async ev=>{
   ev.preventDefault();$("#lerr").textContent="";
   const btn=$("#go");btn.disabled=true;btn.innerHTML='<i class="ti ti-loader-2"></i>Signing in...';
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
-  catch(_){$("#lerr").textContent="Invalid email or password."}
+  catch(error){console.error("Admin sign-in failed",error);$("#lerr").textContent=adminAuthErrorMessage(error)}
   finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-login"></i>Sign In to Console'}
+};
+$("#adminPasswordReset").onclick=async()=>{
+  const email=$("#em").value.trim().toLowerCase();
+  $("#lerr").style.color="var(--bad)";
+  if(!email){$("#lerr").textContent="Enter your authorized Admin email above first.";$("#em").focus();return}
+  if(!ADMINS.includes(email)){ $("#lerr").textContent="Password reset is available only for an authorized Admin email.";return }
+  const btn=$("#adminPasswordReset");btn.disabled=true;btn.textContent="Sending...";
+  try{
+    await sendPasswordResetEmail(auth,email);
+    $("#lerr").style.color="var(--ok)";
+    $("#lerr").textContent="If the Admin account exists, a password reset email has been sent. Check Inbox and Spam.";
+  }catch(error){
+    console.error("Admin password reset request failed",error);
+    $("#lerr").style.color="var(--bad)";
+    $("#lerr").textContent=adminAuthErrorMessage(error);
+  }finally{btn.disabled=false;btn.textContent="Reset password"}
 };
 $("#out").onclick=()=>signOut(auth);
 
