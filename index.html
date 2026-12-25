@@ -358,8 +358,16 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   body>*:not(#printMount){display:none!important}
   #printMount{display:block!important}
   .no-print{display:none!important}
-  .print-page{page-break-after:always;break-after:page}
+  .print-page{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
   .print-page:last-child{page-break-after:auto;break-after:auto}
+  #printMount .exp-a4-page.print-page{height:281mm;max-height:281mm;overflow:hidden;box-sizing:border-box}
+  #printMount .exp-a4-page.print-page .exp-single-card{padding:12px 16px;border-radius:12px;height:100%;box-sizing:border-box}
+  #printMount .exp-a4-page.print-page .exp-mini-hd{padding-bottom:6px;margin-bottom:8px}
+  #printMount .exp-a4-page.print-page .ref-visual{max-width:340px!important;margin-top:6px!important}
+  #printMount .exp-a4-page.print-page .ref-sec-h{margin:8px 0 4px!important;font-size:12.5px!important}
+  #printMount .exp-a4-page.print-page .ref-row{padding:3.5px 0!important;font-size:11px!important;line-height:1.3!important}
+  #printMount .exp-a4-page.print-page .exp-doc-a4-box{min-height:0!important;height:236mm;max-height:236mm;padding:8px}
+  #printMount .exp-a4-page.print-page .exp-doc-a4-box img{max-height:230mm!important;max-width:100%!important}
 }
 
 .exp-a4-page{background:#ffffff;color:var(--ink);font-family:"Inter","Noto Sans Bengali",system-ui,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
@@ -469,6 +477,36 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
   .ref-doc-preview img,.ref-doc-preview canvas{max-height:240px}
   dialog#fd,dialog#ud,dialog#cropDlg,dialog#camDlg,dialog#impDlg{width:96vw!important;max-height:94vh}
 }
+/* Excel-Style Column Header Filters & Advanced Filter Bar */
+.th-excel{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.col-filt-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;border:1px solid var(--line-strong);background:#fff;color:var(--mute);cursor:pointer;padding:0;flex-shrink:0;font-size:11px;transition:all .15s}
+.col-filt-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.col-filt-btn.is-active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.col-filt-menu{position:fixed;z-index:9500;width:255px;max-width:92vw;background:#fff;border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow-lg);padding:10px;display:none}
+.col-filt-menu.open{display:block}
+.col-filt-sort{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.col-filt-list{max-height:175px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin:7px 0;background:#fafbfc;display:flex;flex-direction:column;gap:4px}
+.col-filt-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink);cursor:pointer;padding:2px 0;user-select:none}
+.col-filt-item input{width:auto;min-height:auto;margin:0}
+.adv-filter-bar{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-strong)}
+.adv-preset-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.adv-preset-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line-strong);background:#f8fafc;color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer}
+.adv-preset-pill:hover{border-color:var(--accent);color:var(--accent)}
+.adv-preset-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* Collapsible Settings Cards (matching Manage Columns style) */
+.sett-collapse{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.sett-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;user-select:none;font-size:15px;font-weight:700;color:var(--ink)}
+.sett-collapse>summary::-webkit-details-marker{display:none}
+.sett-collapse>summary .sett-sum-l{display:flex;align-items:center;gap:9px}
+.sett-collapse>summary .sett-sum-l::before{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(-45deg);transition:transform .16s ease;flex-shrink:0}
+.sett-collapse[open]>summary .sett-sum-l::before{transform:rotate(45deg)}
+.sett-collapse[open]>summary{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.sett-sub-collapse{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sett-sub-collapse>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;user-select:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
+.sett-sub-collapse>summary::-webkit-details-marker{display:none}
+.sett-sub-collapse>summary::before{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .16s ease;flex-shrink:0}
+.sett-sub-collapse[open]>summary::before{transform:rotate(45deg)}
+.sett-sub-collapse[open]>summary{margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -581,6 +619,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
           <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)">Search &amp; Filters</span>
           <div class="row">
             <span id="cnt" class="num" style="color:var(--mute);font-size:12.5px;font-weight:600">0 records</span>
+            <button type="button" class="b ghost sm" id="toggleAdvFilterBtn"><i class="ti ti-adjustments-horizontal"></i>Advanced Filters <span id="advFiltCount"></span></button>
             <button type="button" class="b ghost sm" id="rstFilter" hidden><i class="ti ti-filter-off"></i>Reset All</button>
           </div>
         </div>
@@ -626,6 +665,70 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
           </div>
           <div id="dynFilters" style="display:contents"></div>
         </div>
+
+        <div id="advFilterBar" class="adv-filter-bar" hidden>
+          <div class="adv-preset-row" id="advPresetChips"></div>
+          <div class="filter-grid">
+            <div class="fg-field" data-adv-field="monthFrom">
+              <label for="advMonthFrom">Month From</label>
+              <div class="dt-wrap">
+                <input id="advMonthFrom" type="month" class="is-empty" aria-label="Month From">
+                <span class="dt-ph">Month / YYYY</span>
+                <button type="button" class="dt-clr" data-clr="#advMonthFrom" aria-label="Clear Month From">&times;</button>
+              </div>
+            </div>
+            <div class="fg-field" data-adv-field="monthTo">
+              <label for="advMonthTo">Month To</label>
+              <div class="dt-wrap">
+                <input id="advMonthTo" type="month" class="is-empty" aria-label="Month To">
+                <span class="dt-ph">Month / YYYY</span>
+                <button type="button" class="dt-clr" data-clr="#advMonthTo" aria-label="Clear Month To">&times;</button>
+              </div>
+            </div>
+            <div class="fg-field" data-adv-field="dateFrom">
+              <label for="advDateFrom">Date From</label>
+              <div class="dt-wrap">
+                <input id="advDateFrom" type="date" class="is-empty" aria-label="Date From">
+                <span class="dt-ph">DD / MM / YYYY</span>
+                <button type="button" class="dt-clr" data-clr="#advDateFrom" aria-label="Clear Date From">&times;</button>
+              </div>
+            </div>
+            <div class="fg-field" data-adv-field="dateTo">
+              <label for="advDateTo">Date To</label>
+              <div class="dt-wrap">
+                <input id="advDateTo" type="date" class="is-empty" aria-label="Date To">
+                <span class="dt-ph">DD / MM / YYYY</span>
+                <button type="button" class="dt-clr" data-clr="#advDateTo" aria-label="Clear Date To">&times;</button>
+              </div>
+            </div>
+            <div class="fg-field" data-adv-field="year">
+              <label for="advYear">Specific Year</label>
+              <input id="advYear" type="number" min="2000" max="2099" placeholder="e.g. 2026">
+            </div>
+            <div class="fg-field" data-adv-field="media">
+              <label for="advMedia">Media / Attachments</label>
+              <select id="advMedia">
+                <option value="">All Records</option>
+                <option value="has_swatch">Has Top Swatch</option>
+                <option value="no_swatch">No Top Swatch</option>
+                <option value="has_docs">Has Attached Docs / PDF</option>
+                <option value="no_docs">No Attachments</option>
+              </select>
+            </div>
+            <div class="fg-field" data-adv-field="vis">
+              <label for="advVis">Access / Visibility</label>
+              <select id="advVis">
+                <option value="">All Visibility</option>
+                <option value="PUBLIC">Public Only</option>
+                <option value="SPECIFIC">Buyer-Specific Only</option>
+              </select>
+            </div>
+            <div class="fg-field" data-adv-field="exclude">
+              <label for="advExclude">Exclude Keyword</label>
+              <input id="advExclude" placeholder="Exclude word...">
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="card tbl-card">
@@ -643,20 +746,26 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
     </main>
 
     <section id="vS" hidden>
+      <div class="row sp" style="margin-bottom:12px">
+        <span style="font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em">Settings &amp; Administration</span>
+        <div class="row" style="gap:6px">
+          <button type="button" class="b sm" id="settExpandAll"><i class="ti ti-arrows-maximize"></i>Expand All</button>
+          <button type="button" class="b sm" id="settCollapseAll"><i class="ti ti-arrows-minimize"></i>Collapse All</button>
+        </div>
+      </div>
+
       <!-- Backup & Restore Center (Local + Google Drive Auto/Manual) -->
-      <div class="card">
-        <div class="row sp" style="margin-bottom:12px">
-          <div>
-            <b style="font-size:15.5px">Database Backup &amp; Restore (Local &amp; Google Drive)</b>
-            <div style="font-size:12px;color:var(--mute)">
-              Monthly backup · Retains the latest 6.
-            </div>
-          </div>
-          <div class="row">
+      <details class="sett-collapse" data-sett-id="backup">
+        <summary>
+          <span class="sett-sum-l">Database Backup &amp; Restore (Local &amp; Google Drive)</span>
+          <span class="row" style="gap:6px">
             <span class="admin-badge" id="bkCountBadge"><i class="ti ti-cloud-check"></i>0 / 6 Drive Backups</span>
             <span class="pill" id="bkAutoMonthBadge">Auto: —</span>
-            <a class="b sm" href="./manual/manual.html" target="_blank" rel="noopener" title="Open Admin Manual"><i class="ti ti-book-2"></i>Manual</a>
-          </div>
+          </span>
+        </summary>
+        <div class="row sp" style="margin-bottom:10px">
+          <div style="font-size:12px;color:var(--mute)">Monthly backup · Retains the latest 6.</div>
+          <a class="b sm" href="./manual/manual.html" target="_blank" rel="noopener" title="Open Admin Manual"><i class="ti ti-book-2"></i>Manual</a>
         </div>
 
         <div class="row" style="margin-bottom:12px">
@@ -674,75 +783,88 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
             <tbody><tr><td colspan="5" style="text-align:center;color:var(--mute);padding:16px">Click "View / Refresh Drive Backups" to load backup files from Google Drive.</td></tr></tbody>
           </table>
         </div>
-      </div>
+      </details>
 
-      <div class="card">
+      <details class="sett-collapse" data-sett-id="users">
+        <summary>
+          <span class="sett-sum-l">Staff &amp; Buyer User Management</span>
+          <span style="font-size:12px;color:var(--mute)"><span id="sOn" class="num">0</span> online now</span>
+        </summary>
         <div class="row sp" style="margin-bottom:12px">
-          <div>
-            <b style="font-size:15.5px">Staff &amp; Buyer User Management</b>
-            <div style="font-size:12px;color:var(--mute)"><span id="sOn" class="num">0</span> online now</div>
-            <div style="font-size:11.5px;color:var(--mute);margin-top:3px">Use the Block/Unblock button under each user's name. “Database Access” lists the databases they can open; “All databases” includes future databases.</div>
-          </div>
+          <div style="font-size:11.5px;color:var(--mute)">Use the Block/Unblock button under each user's name. “Database Access” lists the databases they can open; “All databases” includes future databases.</div>
           <div class="row">
             <button class="b sm" type="button" id="refreshUsersBtn"><i class="ti ti-refresh"></i>Refresh</button>
             <button class="b accent" id="addU"><i class="ti ti-user-plus"></i>Add User</button>
           </div>
         </div>
         <div class="sc"><table id="ut"></table></div>
-      </div>
+      </details>
 
-      <div class="card">
-        <div class="row sp" style="gap:12px">
-          <div>
-            <b style="font-size:15.5px">Global User Access / Maintenance</b>
-            <div id="maintenanceStatus" class="maintenance-status" role="status" aria-live="polite">Checking maintenance status…</div>
-          </div>
+      <details class="sett-collapse" data-sett-id="maintenance">
+        <summary>
+          <span class="sett-sum-l">Global User Access / Maintenance</span>
+          <span id="maintenanceStatus" class="maintenance-status" role="status" aria-live="polite" style="font-size:12px">Checking maintenance status…</span>
+        </summary>
+        <div class="row sp" style="gap:12px;margin-bottom:8px">
+          <p style="font-size:12.5px;color:var(--mute);margin:0;flex:1">
+            Maintenance mode signs out users from the catalog and blocks their database access. Admins can still manage the system; turning it off restores access for active users.
+          </p>
           <button type="button" class="b danger" id="maintenanceToggle" disabled>
             <i class="ti ti-lock"></i>Block User Login
           </button>
         </div>
-        <p style="font-size:12.5px;color:var(--mute);margin-top:10px">
-          Maintenance mode signs out users from the catalog and blocks their database access. Admins can still manage the system; turning it off restores access for active users.
-        </p>
         <p style="font-size:12px;color:var(--mute);margin:8px 0 0">
           পরীক্ষা: আলাদা Private/Incognito window-তে একটি non-admin test account ব্যবহার করুন। ON করলে সেটি sign out হবে; লগইন পেজে “রক্ষণাবেক্ষণের কাজ চলছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।” দেখাবে। OFF করলে শুধু Active ব্যবহারকারীরা ফিরতে পারবে।
         </p>
         <div class="msg warn" style="margin:10px 0 0">
           User-specific Active status and Database Access permissions below remain in effect after maintenance is turned off.
         </div>
-      </div>
+      </details>
 
-      <div class="card">
-        <div style="margin-bottom:12px">
-          <b style="font-size:15.5px">Master Lists &amp; Custom Filter Fields</b>
+      <details class="sett-collapse" data-sett-id="lists">
+        <summary>
+          <span class="sett-sum-l">Master Lists &amp; Custom Filter Fields</span>
+          <span style="font-size:11.5px;color:var(--mute)">Fabric Types, Statuses, Buyers, Custom &amp; Advanced Filters</span>
+        </summary>
+        <div class="row sp" style="margin-bottom:12px;gap:10px;flex-wrap:wrap">
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleExcelCols" style="width:auto;min-height:auto">
+              <span>Admin Table Sort &amp; Filter Buttons</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleUserSortFilter" style="width:auto;min-height:auto">
+              <span>Show Sort &amp; Filter in User Portal</span>
+            </label>
+          </div>
         </div>
         <div class="settings-grid">
-          <div class="form-box">
-            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">1. Fabric Types</b>
+          <details class="sett-sub-collapse" data-sett-id="sub_ft">
+            <summary>1. Fabric Types</summary>
             <div class="row" style="margin:8px 0">
               <input id="newFT" placeholder="e.g., Waffle Knit" style="flex:1">
               <button type="button" class="b primary sm" id="addFT">Add</button>
             </div>
             <div class="row" id="listFT"></div>
-          </div>
-          <div class="form-box">
-            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">2. Development Statuses</b>
+          </details>
+          <details class="sett-sub-collapse" data-sett-id="sub_st">
+            <summary>2. Development Statuses</summary>
             <div class="row" style="margin:8px 0">
               <input id="nst" placeholder="e.g., Buyer Approved" style="flex:1">
               <button type="button" class="b primary sm" id="ast">Add</button>
             </div>
             <div class="row" id="stl"></div>
-          </div>
-          <div class="form-box">
-            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">3. Authorized Buyers / Users</b>
+          </details>
+          <details class="sett-sub-collapse" data-sett-id="sub_buy">
+            <summary>3. Authorized Buyers / Users</summary>
             <div class="row" style="margin:8px 0">
               <input id="newBuyer" placeholder="e.g., Uniqlo Japan" style="flex:1">
               <button type="button" class="b accent sm" id="addBuyer">Add</button>
             </div>
             <div class="row" id="listBuyers"></div>
-          </div>
-          <div class="form-box">
-            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">4. Custom Data &amp; Filter Fields</b>
+          </details>
+          <details class="sett-sub-collapse" data-sett-id="sub_cf">
+            <summary>4. Custom Data &amp; Filter Fields</summary>
             <div class="row" style="margin:8px 0 6px">
               <input id="newCF" placeholder="e.g., Season or Lab Ref" style="flex:1">
               <button type="button" class="b primary sm" id="addCF">Add Field</button>
@@ -754,52 +876,120 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
               <input type="checkbox" id="newCFDrop" style="width:auto;min-height:auto"> Use a dropdown filter
             </label>
             <div id="listCF" style="display:flex;flex-direction:column;gap:6px"></div>
-          </div>
+          </details>
+          <details class="sett-sub-collapse" style="grid-column:1/-1" data-sett-id="sub_adv">
+            <summary>5. Advanced Filter Rules &amp; Presets (Per-Database Show/Hide)</summary>
+            <div class="row sp" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+              <label class="row" style="font-size:12px;color:var(--ink);font-weight:600;cursor:pointer;gap:6px">
+                <input type="checkbox" id="cfgAdvBarShow" style="width:auto;min-height:auto">
+                <span>Enable Advanced Filter Bar</span>
+              </label>
+            </div>
+            <div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px">
+              <div class="row sp" style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                <div class="row" style="gap:8px;align-items:center">
+                  <label for="cfgAdvDbSelect" style="font-size:12px;font-weight:700;margin:0">Show Selected Filters In:</label>
+                  <select id="cfgAdvDbSelect" style="min-width:200px;font-size:12px;min-height:34px"></select>
+                </div>
+                <button type="button" class="b ghost sm" id="cfgAdvResetDb" hidden>Use Global Default</button>
+              </div>
+              <div id="cfgAdvFieldChecks" class="row" style="gap:8px;flex-wrap:wrap"></div>
+            </div>
+            <div class="form-grid" style="margin-bottom:8px">
+              <div>
+                <label>Preset Name *</label>
+                <input id="advPresetName" placeholder="e.g., Nov-Dec 2026 With Swatch">
+              </div>
+              <div>
+                <label>Apply To Database(s)</label>
+                <select id="advPresetScope">
+                  <option value="ALL">All Databases (Global)</option>
+                  <option value="SPECIFIC">Specific Database(s) Only</option>
+                </select>
+              </div>
+              <div class="full" id="advPresetDbWrap" hidden>
+                <label>Select Target Database(s)</label>
+                <div id="advPresetDbList" class="row" style="gap:8px;margin-top:4px"></div>
+              </div>
+              <div><label>Month From</label><div class="dt-wrap"><input id="pAdvMonthFrom" type="month" class="is-empty"><span class="dt-ph">Month / YYYY</span><button type="button" class="dt-clr" data-clr="#pAdvMonthFrom">&times;</button></div></div>
+              <div><label>Month To</label><div class="dt-wrap"><input id="pAdvMonthTo" type="month" class="is-empty"><span class="dt-ph">Month / YYYY</span><button type="button" class="dt-clr" data-clr="#pAdvMonthTo">&times;</button></div></div>
+              <div><label>Date From</label><div class="dt-wrap"><input id="pAdvDateFrom" type="date" class="is-empty"><span class="dt-ph">DD / MM / YYYY</span><button type="button" class="dt-clr" data-clr="#pAdvDateFrom">&times;</button></div></div>
+              <div><label>Date To</label><div class="dt-wrap"><input id="pAdvDateTo" type="date" class="is-empty"><span class="dt-ph">DD / MM / YYYY</span><button type="button" class="dt-clr" data-clr="#pAdvDateTo">&times;</button></div></div>
+              <div><label>Year</label><input id="pAdvYear" type="number" min="2000" max="2099" placeholder="e.g., 2026"></div>
+              <div>
+                <label>Media / Attachments</label>
+                <select id="pAdvMedia">
+                  <option value="">Any</option>
+                  <option value="has_swatch">Has Top Swatch</option>
+                  <option value="no_swatch">No Top Swatch</option>
+                  <option value="has_docs">Has Attached Docs / PDF</option>
+                  <option value="no_docs">No Attachments</option>
+                </select>
+              </div>
+              <div>
+                <label>Visibility</label>
+                <select id="pAdvVis">
+                  <option value="">Any</option>
+                  <option value="PUBLIC">Public Only</option>
+                  <option value="SPECIFIC">Buyer-Specific Only</option>
+                </select>
+              </div>
+              <div><label>Exclude Keyword</label><input id="pAdvExclude" placeholder="Exclude word..."></div>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <button type="button" class="b primary sm" id="saveAdvPresetBtn"><i class="ti ti-device-floppy"></i>Save Filter Preset</button>
+              <button type="button" class="b ghost sm" id="clearAdvPresetFormBtn">Clear Form</button>
+            </div>
+            <div id="listAdvPresets" style="display:flex;flex-direction:column;gap:6px"></div>
+          </details>
         </div>
-      </div>
+      </details>
 
-      <div class="card">
+      <details class="sett-collapse" data-sett-id="dbmgr">
+        <summary>
+          <span class="sett-sum-l"><span class="database-manager-heading"><span class="database-manager-heading-icon"><i class="ti ti-database-cog"></i></span><b>Database Manager</b></span></span>
+          <span style="font-size:11.5px;color:var(--mute)">Create, Edit &amp; Manage Databases</span>
+        </summary>
         <div class="row sp" style="margin-bottom:12px">
-          <div>
-            <span class="database-manager-heading"><span class="database-manager-heading-icon"><i class="ti ti-database-cog"></i></span><b>Database Manager</b></span>
-          </div>
+          <div style="font-size:12px;color:var(--mute)">Manage custom databases and columns</div>
           <button type="button" class="b accent" id="addDatabaseBtn"><i class="ti ti-database-plus"></i>New Database</button>
         </div>
         <div id="databaseManagerList" class="settings-grid"></div>
-      </div>
+      </details>
 
-      <div class="settings-grid">
-        <div class="card" style="margin-bottom:0">
-          <b style="font-size:15px">Google Drive Image Upload</b>
-          <div style="font-size:12px;color:var(--mute);margin:4px 0 12px">Drive image upload settings.</div>
-          <div class="field">
-            <label for="dUrl">Apps Script Web App URL</label>
-            <input id="dUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
-          </div>
-          <div class="field">
-            <label for="dSec">Secret Key</label>
-            <input id="dSec" placeholder="Enter exact SECRET from drive-upload.gs" style="width:100%">
-          </div>
-          <div class="field">
-            <label for="dFid">Drive Folder ID (Optional &mdash; auto-detected on Test)</label>
-            <input id="dFid" placeholder="e.g., 1sVpzvbsIYYcdqJTBm_pCm8wKrozCXmGf" style="width:100%">
-          </div>
-          <div class="row">
-            <button class="b primary" id="dSave"><i class="ti ti-check"></i>Save Settings</button>
-            <button class="b" id="dTest"><i class="ti ti-plug-connected"></i>Test Connection</button>
-            <button class="b accent" id="openDriveSett" type="button"><i class="ti ti-folder-open"></i>Open Drive Folder</button>
-          </div>
-          <div id="dMsg" style="margin-top:10px;font-size:12.5px;font-weight:600;display:none;padding:9px 12px;border-radius:10px"></div>
+      <details class="sett-collapse" data-sett-id="drive">
+        <summary>
+          <span class="sett-sum-l">Google Drive Image Upload</span>
+          <span style="font-size:11.5px;color:var(--mute)">Apps Script URL &amp; Folder</span>
+        </summary>
+        <div style="font-size:12px;color:var(--mute);margin:0 0 12px">Drive image upload settings.</div>
+        <div class="field">
+          <label for="dUrl">Apps Script Web App URL</label>
+          <input id="dUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
         </div>
+        <div class="field">
+          <label for="dSec">Secret Key</label>
+          <input id="dSec" placeholder="Enter exact SECRET from drive-upload.gs" style="width:100%">
+        </div>
+        <div class="field">
+          <label for="dFid">Drive Folder ID (Optional &mdash; auto-detected on Test)</label>
+          <input id="dFid" placeholder="e.g., 1sVpzvbsIYYcdqJTBm_pCm8wKrozCXmGf" style="width:100%">
+        </div>
+        <div class="row">
+          <button class="b primary" id="dSave"><i class="ti ti-check"></i>Save Settings</button>
+          <button class="b" id="dTest"><i class="ti ti-plug-connected"></i>Test Connection</button>
+          <button class="b accent" id="openDriveSett" type="button"><i class="ti ti-folder-open"></i>Open Drive Folder</button>
+        </div>
+        <div id="dMsg" style="margin-top:10px;font-size:12.5px;font-weight:600;display:none;padding:9px 12px;border-radius:10px"></div>
+      </details>
 
-        <div class="card" style="margin-bottom:0">
-          <div style="margin-bottom:10px">
-            <b style="font-size:15px">Recent Activity Log</b>
-            <span style="font-size:12px;color:var(--mute);margin-left:8px">(Last 50 staff sessions)</span>
-          </div>
-          <div class="sc" style="max-height:280px"><table id="st"></table></div>
-        </div>
-      </div>
+      <details class="sett-collapse" data-sett-id="activity">
+        <summary>
+          <span class="sett-sum-l">Recent Activity Log</span>
+          <span style="font-size:11.5px;color:var(--mute)">Last 50 staff sessions</span>
+        </summary>
+        <div class="sc" style="max-height:280px"><table id="st"></table></div>
+      </details>
     </section>
   </div>
 </div>
@@ -1181,11 +1371,29 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
 <div id="exportStage" aria-hidden="true"></div>
 <div id="printMount"></div>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="colFilterMenu" class="col-filt-menu" role="dialog" aria-label="Column Filter and Sort">
+  <div style="font-size:12px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+    <span id="cfMenuTitle">Column Filter</span>
+    <button type="button" class="b ghost sm" id="cfMenuClose" style="padding:2px 6px">&times;</button>
+  </div>
+  <div class="col-filt-sort">
+    <button type="button" class="b sm" id="cfSortAsc" title="Numbers 1→9, A→Z, Oldest→Newest"><i class="ti ti-sort-ascending"></i>1→9 / A→Z</button>
+    <button type="button" class="b sm" id="cfSortDesc" title="Numbers 9→1, Z→A, Newest→Oldest"><i class="ti ti-sort-descending"></i>9→1 / Z→A</button>
+  </div>
+  <button type="button" class="b ghost sm" id="cfSortClr" style="width:100%;margin-bottom:6px">Clear Sort</button>
+  <input id="cfSearch" placeholder="Search values..." style="width:100%;font-size:12px;min-height:32px;padding:4px 8px">
+  <label class="col-filt-item" style="margin-top:6px;font-weight:700"><input type="checkbox" id="cfSelectAll" checked><span>(Select All)</span></label>
+  <div id="cfValList" class="col-filt-list"></div>
+  <div class="row sp" style="gap:6px">
+    <button type="button" class="b ghost sm" id="cfClearCol">Clear Filter</button>
+    <button type="button" class="b primary sm" id="cfApplyCol">Apply</button>
+  </div>
+</div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeAppCheck,ReCaptchaV3Provider,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeAuth,browserSessionPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,limit,startAfter,documentId,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
@@ -1215,7 +1423,7 @@ if(APP_CHECK_CFG.enabled&&APP_CHECK_CFG.siteKey){
     isTokenAutoRefreshEnabled:true
   });
 }
-const auth=getAuth(app),db=getFirestore(app),auth2=getAuth(initializeApp(cfg,"sec"));
+const auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app),auth2=initializeAuth(initializeApp(cfg,"sec"),{persistence:browserSessionPersistence});
 const functions=getFunctions(app);
 
 const F=[
@@ -1349,7 +1557,10 @@ let lists={
     {id:"sl",label:"S.L",filterable:true,type:"text"},
     {id:"devStatus",label:"DEVELOPMENT STATUS",filterable:true,type:"text"},
     {id:"imageLink",label:"IMAGE LINK",filterable:false,type:"text"}
-  ]
+  ],
+  advancedFilterConfig:{showBar:true,perDb:{ALL:["monthFrom","monthTo","dateFrom","dateTo"]}},
+  userPortalConfig:{showSortFilter:false},
+  filterPresets:[]
 };
 let databases=[{
   id:"fabric",
@@ -1749,6 +1960,9 @@ async function loadLists(){
       if(Array.isArray(x.buyers)&&x.buyers.length)lists.buyers=x.buyers;
       if(Array.isArray(x.customFields))lists.customFields=x.customFields;
       if(Array.isArray(x.fabricColumns)&&x.fabricColumns.length)lists.fabricColumns=x.fabricColumns;
+      if(x.advancedFilterConfig&&typeof x.advancedFilterConfig==="object")lists.advancedFilterConfig=x.advancedFilterConfig;
+      if(x.userPortalConfig&&typeof x.userPortalConfig==="object")lists.userPortalConfig=x.userPortalConfig;
+      if(Array.isArray(x.filterPresets))lists.filterPresets=x.filterPresets;
     }
   }catch(_){}
   drawLists();
@@ -1785,6 +1999,15 @@ function drawLists(){
         </span>
       </div>`}).join(""):`<div class="empty-state" style="grid-column:1/-1">No columns configured.</div>`;
   }
+  $("#settExpandAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=true});
+});
+$("#settCollapseAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=false});
+});
+
+renderAdvSettingsUi();
+  renderAdvPresetChips();
 }
 async function saveLists(){
   try{await setDoc(doc(db,"config","lists"),lists);drawLists();fill();draw();return true}
@@ -1983,6 +2206,15 @@ function renderDatabaseSwitcher(){
   if(db?.color)document.documentElement.style.setProperty("--active-db-color",db.color);
 }
 function renderDatabaseManager(){
+  $("#settExpandAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=true});
+});
+$("#settCollapseAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=false});
+});
+
+renderAdvSettingsUi();
+  renderAdvPresetChips();
   const box=$("#databaseManagerList");
   if(!box)return;
   box.className="database-card-grid";
@@ -2605,9 +2837,472 @@ async function loadFabrics({forceFull=false,skipMetaRead=null}={}){
   await loadLists();fill();draw();
 }
 
+// ==================== EXCEL-STYLE COLUMN FILTER & SORT + ADVANCED MULTI-DB FILTERS ====================
+const EXCEL_COLLATOR=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+let excelColsEnabled=localStorage.getItem("ak_excel_col_filters")!=="0";
+const colSortByDb=new Map();   // dbId -> { key, dir: 'asc'|'desc' }
+const colFiltersByDb=new Map(); // dbId -> Map(colKey -> Set(values))
+let activePresetId="";
+let openColMenuCtx=null;
+
+const FABRIC_EXCEL_COLS=[
+  {key:"ref",label:"Swatch & Code",get:r=>String(r.ref||"")},
+  {key:"styleBatch",label:"Style / Batch",get:r=>`${r.styleNo||"-"} / ${r.batchNo||"-"}`},
+  {key:"typeComp",label:"Type & Composition",get:r=>String(r.category||r.fabrication||"")},
+  {key:"gsmGauge",label:"GSM / Gauge & Dia",get:r=>String(r.gsm||"")},
+  {key:"shrinkage",label:"Shrinkage (L×W×S)",get:r=>String(fmtShrink(r)||"")},
+  {key:"access",label:"Access / Buyer",get:r=>(r.visibility==="SPECIFIC"&&r.authorizedBuyer)?r.authorizedBuyer:(r.buyer?`Public (${r.buyer})`:"Public")},
+  {key:"status",label:"Status",get:r=>String(r.devStatus||"")}
+];
+
+function classifySortToken(raw){
+  const s=String(raw??"").trim();
+  if(!s||s==="-"||s==="—")return{kind:9,num:0,str:""};
+  const iso=parseIsoDate(s);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(iso)&&/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$|^\d{1,2}[-/][A-Za-z]{3}[-/]\d{2,4}$|^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/.test(s)){
+    return{kind:0,num:Date.parse(iso)||0,str:iso};
+  }
+  const cleanNum=s.replace(/,/g,"");
+  if(/^-?\d+(\.\d+)?$/.test(cleanNum))return{kind:1,num:Number(cleanNum),str:s};
+  if(/^\d/.test(s))return{kind:2,num:parseFloat(s)||0,str:s};
+  return{kind:3,num:0,str:s};
+}
+function smartCompare(aVal,bVal,dir="asc"){
+  const a=classifySortToken(aVal),b=classifySortToken(bVal);
+  if(a.kind===9&&b.kind!==9)return 1;
+  if(b.kind===9&&a.kind!==9)return -1;
+  let cmp=0;
+  if(a.kind!==b.kind){
+    cmp=a.kind-b.kind;
+  }else if(a.kind<=1){
+    cmp=a.num-b.num;
+  }else{
+    cmp=EXCEL_COLLATOR.compare(a.str,b.str);
+  }
+  return dir==="desc"?-cmp:cmp;
+}
+
+function renderExcelTh(col,extraAttr=""){
+  const sort=colSortByDb.get(activeDatabaseId);
+  const filtMap=colFiltersByDb.get(activeDatabaseId);
+  const isSorted=sort&&sort.key===col.key;
+  const isFiltered=filtMap&&filtMap.has(col.key);
+  const isActive=isSorted||isFiltered;
+  const icon=isSorted?(sort.dir==="asc"?"ti-sort-ascending":"ti-sort-descending"):(isFiltered?"ti-filter-filled":"ti-chevron-down");
+  const btn=excelColsEnabled
+    ?`<button type="button" class="col-filt-btn noprint ${isActive?"is-active":""}" data-col-filt="${e(col.key)}" title="Sort &amp; Filter ${e(col.label)}"><i class="ti ${icon}"></i></button>`
+    :"";
+  return `<th ${extraAttr}><span class="th-excel"><span>${e(col.label)}</span>${btn}</span></th>`;
+}
+
+function applyExcelColFiltersAndSort(rows,colsDef){
+  let out=[...rows];
+  const filtMap=colFiltersByDb.get(activeDatabaseId);
+  if(filtMap&&filtMap.size){
+    out=out.filter(r=>{
+      for(const [colKey,allowedSet] of filtMap.entries()){
+        const col=colsDef.find(c=>c.key===colKey);
+        if(!col)continue;
+        const val=String(col.get(r)||"").trim()||"(Blank)";
+        if(!allowedSet.has(val))return false;
+      }
+      return true;
+    });
+  }
+  const sort=colSortByDb.get(activeDatabaseId);
+  if(sort){
+    const col=colsDef.find(c=>c.key===sort.key);
+    if(col)out.sort((a,b)=>smartCompare(col.get(a),col.get(b),sort.dir));
+  }
+  return out;
+}
+
+function closeColFilterMenu(){
+  const m=$("#colFilterMenu");
+  if(m){m.classList.remove("open");openColMenuCtx=null}
+}
+
+function openColFilterMenu(btn,colKey){
+  const colsDef=activeDatabaseId==="fabric"
+    ?FABRIC_EXCEL_COLS
+    :genericVisibleColumns().slice(0,7).map(c=>({key:"g_"+c.id,label:c.label,get:r=>String(r.values?.[c.id]||"")}));
+  const col=colsDef.find(c=>c.key===colKey);
+  if(!col)return;
+  const sourceRows=activeDatabaseId==="fabric"?all:genericRecords;
+  const uniq=[...new Set(sourceRows.map(r=>String(col.get(r)||"").trim()||"(Blank)"))].sort((a,b)=>smartCompare(a,b,"asc"));
+  const filtMap=colFiltersByDb.get(activeDatabaseId)||new Map();
+  const activeSet=filtMap.get(colKey);
+  openColMenuCtx={colKey,uniq};
+  $("#cfMenuTitle").textContent=col.label;
+  $("#cfSearch").value="";
+  const renderList=(q="")=>{
+    const ql=q.trim().toLowerCase();
+    const list=ql?uniq.filter(v=>v.toLowerCase().includes(ql)):uniq;
+    $("#cfValList").innerHTML=list.map(v=>{
+      const chk=!activeSet||activeSet.has(v);
+      return `<label class="col-filt-item"><input type="checkbox" class="cf-val-chk" value="${e(v)}" ${chk?"checked":""}><span>${e(v)}</span></label>`;
+    }).join("")||`<div style="font-size:11.5px;color:var(--mute);padding:4px">No matching values</div>`;
+    $("#cfSelectAll").checked=list.length>0&&list.every(v=>!activeSet||activeSet.has(v));
+  };
+  renderList("");
+  $("#cfSearch").oninput=()=>renderList($("#cfSearch").value);
+  const menu=$("#colFilterMenu");
+  menu.classList.add("open");
+  const rect=btn.getBoundingClientRect();
+  const mw=menu.offsetWidth||255,mh=menu.offsetHeight||320;
+  const left=Math.max(8,Math.min(rect.left,window.innerWidth-mw-8));
+  const top=Math.max(8,Math.min(rect.bottom+6,window.innerHeight-mh-8));
+  menu.style.left=left+"px";
+  menu.style.top=top+"px";
+}
+
+$("#tbl").addEventListener("click",ev=>{
+  const btn=ev.target.closest("[data-col-filt]");
+  if(!btn)return;
+  ev.stopPropagation();
+  const colKey=btn.dataset.colFilt;
+  if(openColMenuCtx&&openColMenuCtx.colKey===colKey){closeColFilterMenu();return}
+  openColFilterMenu(btn,colKey);
+});
+$("#cfMenuClose").onclick=closeColFilterMenu;
+document.addEventListener("click",ev=>{
+  const menu=$("#colFilterMenu");
+  if(menu&&menu.classList.contains("open")&&!menu.contains(ev.target)&&!ev.target.closest("[data-col-filt]"))closeColFilterMenu();
+});
+$("#cfSelectAll").onchange=function(){
+  $("#cfValList").querySelectorAll(".cf-val-chk").forEach(ch=>{ch.checked=this.checked});
+};
+$("#cfSortAsc").onclick=()=>{
+  if(!openColMenuCtx)return;
+  colSortByDb.set(activeDatabaseId,{key:openColMenuCtx.colKey,dir:"asc"});
+  closeColFilterMenu();page=0;draw();
+};
+$("#cfSortDesc").onclick=()=>{
+  if(!openColMenuCtx)return;
+  colSortByDb.set(activeDatabaseId,{key:openColMenuCtx.colKey,dir:"desc"});
+  closeColFilterMenu();page=0;draw();
+};
+$("#cfSortClr").onclick=()=>{
+  colSortByDb.delete(activeDatabaseId);
+  closeColFilterMenu();page=0;draw();
+};
+$("#cfClearCol").onclick=()=>{
+  if(!openColMenuCtx)return;
+  const filtMap=colFiltersByDb.get(activeDatabaseId);
+  if(filtMap){filtMap.delete(openColMenuCtx.colKey);if(!filtMap.size)colFiltersByDb.delete(activeDatabaseId)}
+  closeColFilterMenu();page=0;draw();
+};
+$("#cfApplyCol").onclick=()=>{
+  if(!openColMenuCtx)return;
+  const chks=[...$("#cfValList").querySelectorAll(".cf-val-chk")];
+  const checkedVals=chks.filter(c=>c.checked).map(c=>c.value);
+  let filtMap=colFiltersByDb.get(activeDatabaseId);
+  if(!filtMap){filtMap=new Map();colFiltersByDb.set(activeDatabaseId,filtMap)}
+  if(checkedVals.length===openColMenuCtx.uniq.length&&!$("#cfSearch").value.trim()){
+    filtMap.delete(openColMenuCtx.colKey);
+    if(!filtMap.size)colFiltersByDb.delete(activeDatabaseId);
+  }else{
+    filtMap.set(openColMenuCtx.colKey,new Set(checkedVals));
+  }
+  closeColFilterMenu();page=0;draw();
+};
+
+function getRecordIsoDateForDb(r,dbDef){
+  if(!dbDef||dbDef.id==="fabric"||dbDef.builtin)return parseIsoDate(r.date);
+  const cols=dbDef.columns||[];
+  for(const col of cols){
+    if(col.type==="date"&&r.values?.[col.id]){
+      const iso=parseIsoDate(r.values[col.id]);
+      if(iso)return iso;
+    }
+  }
+  if(r.values?.date){const iso=parseIsoDate(r.values.date);if(iso)return iso}
+  const ts=Number(r.createdAt||r.updatedAt||0);
+  if(ts>0)return new Date(ts).toISOString().slice(0,10);
+  return "";
+}
+function getAdvFilterState(){
+  return{
+    monthFrom:$("#advMonthFrom")?.value||"",
+    monthTo:$("#advMonthTo")?.value||"",
+    dateFrom:$("#advDateFrom")?.value||"",
+    dateTo:$("#advDateTo")?.value||"",
+    year:($("#advYear")?.value||"").trim(),
+    media:$("#advMedia")?.value||"",
+    vis:$("#advVis")?.value||"",
+    exclude:($("#advExclude")?.value||"").trim().toLowerCase()
+  };
+}
+function countAdvFilterState(a){
+  return [a.monthFrom,a.monthTo,a.dateFrom,a.dateTo,a.year,a.media,a.vis,a.exclude].filter(Boolean).length;
+}
+function clearAdvFilterInputs(){
+  ["#advMonthFrom","#advMonthTo","#advDateFrom","#advDateTo","#advYear","#advMedia","#advVis","#advExclude"].forEach(s=>{
+    const el=$(s);if(el)el.value="";
+  });
+  syncDatePlaceholders();
+}
+function matchesAdvancedFilters(r,dbDef,adv){
+  if(!countAdvFilterState(adv))return true;
+  const iso=getRecordIsoDateForDb(r,dbDef);
+  const ym=iso?iso.slice(0,7):"";
+  if(adv.monthFrom&&(!ym||ym<adv.monthFrom))return false;
+  if(adv.monthTo&&(!ym||ym>adv.monthTo))return false;
+  if(adv.dateFrom&&(!iso||iso<adv.dateFrom))return false;
+  if(adv.dateTo&&(!iso||iso>adv.dateTo))return false;
+  if(adv.year&&(!iso||!iso.startsWith(adv.year)))return false;
+  if(adv.media==="has_swatch"&&!getMainSwatch(r))return false;
+  if(adv.media==="no_swatch"&&getMainSwatch(r))return false;
+  if(adv.media==="has_docs"&&!getAttachedDocs(r).length)return false;
+  if(adv.media==="no_docs"&&getAttachedDocs(r).length)return false;
+  if(adv.vis==="PUBLIC"&&(r.visibility||"PUBLIC")!=="PUBLIC")return false;
+  if(adv.vis==="SPECIFIC"&&r.visibility!=="SPECIFIC")return false;
+  if(adv.exclude){
+    const txt=(dbDef&&!dbDef.builtin?recordSearchText(r):`${Object.values(r).join(" ")} ${Object.values(r.customValues||{}).join(" ")}`).toLowerCase();
+    if(txt.includes(adv.exclude))return false;
+  }
+  return true;
+}
+
+function renderAdvPresetChips(){
+  const box=$("#advPresetChips");if(!box)return;
+  const presets=(lists.filterPresets||[]).filter(p=>p.scope==="ALL"||(Array.isArray(p.dbIds)&&p.dbIds.includes(activeDatabaseId)));
+  if(!presets.length){box.innerHTML="";return}
+  box.innerHTML=`<span style="font-size:11px;font-weight:700;color:var(--mute)">Saved Presets:</span>`+presets.map(p=>`<button type="button" class="adv-preset-pill ${activePresetId===p.id?"active":""}" data-apply-preset="${e(p.id)}"><i class="ti ti-filter"></i>${e(p.name)}</button>`).join("");
+}
+
+function applyAdvPresetById(id){
+  const p=(lists.filterPresets||[]).find(x=>x.id===id);
+  if(!p)return;
+  if(activePresetId===id){
+    activePresetId="";
+    clearAdvFilterInputs();
+  }else{
+    activePresetId=id;
+    const c=p.criteria||{};
+    if($("#advMonthFrom"))$("#advMonthFrom").value=c.monthFrom||"";
+    if($("#advMonthTo"))$("#advMonthTo").value=c.monthTo||"";
+    if($("#advDateFrom"))$("#advDateFrom").value=c.dateFrom||"";
+    if($("#advDateTo"))$("#advDateTo").value=c.dateTo||"";
+    if($("#advYear"))$("#advYear").value=c.year||"";
+    if($("#advMedia"))$("#advMedia").value=c.media||"";
+    if($("#advVis"))$("#advVis").value=c.vis||"";
+    if($("#advExclude"))$("#advExclude").value=c.exclude||"";
+    if($("#advFilterBar"))$("#advFilterBar").hidden=false;
+  }
+  syncDatePlaceholders();
+  renderAdvPresetChips();
+  page=0;draw();
+}
+
+$("#advPresetChips")?.addEventListener("click",ev=>{
+  const btn=ev.target.closest("[data-apply-preset]");
+  if(btn)applyAdvPresetById(btn.dataset.applyPreset);
+});
+
+$("#toggleAdvFilterBtn")?.addEventListener("click",()=>{
+  const bar=$("#advFilterBar");
+  if(bar)bar.hidden=!bar.hidden;
+});
+["#advMonthFrom","#advMonthTo","#advDateFrom","#advDateTo","#advYear","#advMedia","#advVis","#advExclude"].forEach(s=>{
+  const el=$(s);
+  if(el){
+    el.addEventListener("input",()=>{syncDatePlaceholders();activePresetId="";renderAdvPresetChips();page=0;draw()});
+    el.addEventListener("change",()=>{syncDatePlaceholders();activePresetId="";renderAdvPresetChips();page=0;draw()});
+  }
+});
+
+const ADV_FIELD_DEFS=[
+  {key:"monthFrom",label:"Month From"},
+  {key:"monthTo",label:"Month To"},
+  {key:"dateFrom",label:"Date From"},
+  {key:"dateTo",label:"Date To"},
+  {key:"year",label:"Specific Year"},
+  {key:"media",label:"Media / Attachments"},
+  {key:"vis",label:"Access / Visibility"},
+  {key:"exclude",label:"Exclude Keyword"}
+];
+
+function getEnabledAdvFieldsForDb(dbId){
+  const perDb=lists.advancedFilterConfig?.perDb||{};
+  if(Array.isArray(perDb[dbId]))return perDb[dbId];
+  if(Array.isArray(perDb.ALL))return perDb.ALL;
+  return ["monthFrom","monthTo","dateFrom","dateTo"];
+}
+
+function applyAdvFieldVisibility(){
+  const enabled=new Set(getEnabledAdvFieldsForDb(activeDatabaseId));
+  document.querySelectorAll("#advFilterBar [data-adv-field]").forEach(box=>{
+    box.hidden=!enabled.has(box.dataset.advField);
+  });
+  const presets=(lists.filterPresets||[]).filter(p=>p.scope==="ALL"||(Array.isArray(p.dbIds)&&p.dbIds.includes(activeDatabaseId)));
+  const showBar=lists.advancedFilterConfig?.showBar!==false&&(enabled.size>0||presets.length>0);
+  if($("#toggleAdvFilterBtn"))$("#toggleAdvFilterBtn").hidden=!showBar;
+  if(!showBar&&$("#advFilterBar"))$("#advFilterBar").hidden=true;
+}
+
+function renderAdvSettingsUi(){
+  const ex=$("#toggleExcelCols");
+  if(ex)ex.checked=excelColsEnabled;
+  const usrSort=$("#toggleUserSortFilter");
+  if(usrSort)usrSort.checked=lists.userPortalConfig?.showSortFilter===true;
+  const barChk=$("#cfgAdvBarShow");
+  if(barChk)barChk.checked=lists.advancedFilterConfig?.showBar!==false;
+  const bar=$("#advFilterBar");
+  if(bar&&lists.advancedFilterConfig?.showBar===false&&!countAdvFilterState(getAdvFilterState()))bar.hidden=true;
+
+  const dbSel=$("#cfgAdvDbSelect");
+  if(dbSel){
+    const prevVal=dbSel.value||"ALL";
+    dbSel.innerHTML=`<option value="ALL">All Databases (Default)</option>`+databases.map(d=>`<option value="${e(d.id)}">${e(d.name)}</option>`).join("");
+    dbSel.value=[...dbSel.options].some(o=>o.value===prevVal)?prevVal:"ALL";
+    const targetKey=dbSel.value||"ALL";
+    const perDb=lists.advancedFilterConfig?.perDb||{};
+    const hasCustom=targetKey!=="ALL"&&Array.isArray(perDb[targetKey]);
+    if($("#cfgAdvResetDb"))$("#cfgAdvResetDb").hidden=!hasCustom;
+    const enabledSet=new Set(targetKey==="ALL"?(Array.isArray(perDb.ALL)?perDb.ALL:["monthFrom","monthTo","dateFrom","dateTo"]):getEnabledAdvFieldsForDb(targetKey));
+    const chkBox=$("#cfgAdvFieldChecks");
+    if(chkBox){
+      chkBox.innerHTML=ADV_FIELD_DEFS.map(f=>`<label class="row" style="font-size:12px;gap:5px;cursor:pointer;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:9px"><input type="checkbox" data-adv-cfg-field="${e(f.key)}" ${enabledSet.has(f.key)?"checked":""} style="width:auto;min-height:auto"><span>${e(f.label)}</span></label>`).join("");
+    }
+  }
+  applyAdvFieldVisibility();
+
+  const dbBox=$("#advPresetDbList");
+  if(dbBox){
+    const prev=new Set([...dbBox.querySelectorAll("input:checked")].map(i=>i.value));
+    dbBox.innerHTML=databases.map(d=>`<label class="row" style="font-size:12px;gap:5px;cursor:pointer;background:#fff;border:1px solid var(--line);padding:4px 8px;border-radius:8px"><input type="checkbox" value="${e(d.id)}" ${prev.has(d.id)?"checked":""} style="width:auto;min-height:auto"><span>${e(d.name)}</span></label>`).join("");
+  }
+  const listBox=$("#listAdvPresets");
+  if(listBox){
+    const presets=lists.filterPresets||[];
+    listBox.innerHTML=presets.length?presets.map(p=>{
+      const c=p.criteria||{};
+      const parts=[];
+      if(c.monthFrom||c.monthTo)parts.push(`Month: ${c.monthFrom||"…"} → ${c.monthTo||"…"}`);
+      if(c.dateFrom||c.dateTo)parts.push(`Date: ${c.dateFrom||"…"} → ${c.dateTo||"…"}`);
+      if(c.year)parts.push(`Year: ${c.year}`);
+      if(c.media)parts.push(`Media: ${c.media}`);
+      if(c.vis)parts.push(`Access: ${c.vis}`);
+      if(c.exclude)parts.push(`Exclude: ${c.exclude}`);
+      const scopeTxt=p.scope==="ALL"?"All Databases":(p.dbIds||[]).map(id=>databases.find(d=>d.id===id)?.name||id).join(", ")||"Specific";
+      return `<div class="row sp" style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px">
+        <div><b>${e(p.name)}</b> <span class="pill ok" style="margin-left:5px">${e(scopeTxt)}</span><div style="font-size:11px;color:var(--mute);margin-top:2px">${e(parts.join(" • ")||"Custom Preset")}</div></div>
+        <span class="row">
+          <button type="button" class="b ghost sm" data-use-preset="${e(p.id)}" title="Apply in Database View"><i class="ti ti-player-play"></i>Apply</button>
+          <button type="button" class="b ghost sm danger" data-del-preset="${e(p.id)}" title="Delete preset"><i class="ti ti-trash"></i></button>
+        </span>
+      </div>`;
+    }).join(""):`<span style="font-size:12px;color:var(--mute)">No saved filter presets yet.</span>`;
+  }
+}
+
+$("#cfgAdvDbSelect")?.addEventListener("change",()=>renderAdvSettingsUi());
+$("#cfgAdvFieldChecks")?.addEventListener("change",async ev=>{
+  const chk=ev.target.closest("[data-adv-cfg-field]");
+  if(!chk)return;
+  const targetKey=$("#cfgAdvDbSelect")?.value||"ALL";
+  const selected=[...$("#cfgAdvFieldChecks").querySelectorAll("[data-adv-cfg-field]:checked")].map(i=>i.dataset.advCfgField);
+  const perDb={...(lists.advancedFilterConfig?.perDb||{})};
+  perDb[targetKey]=selected;
+  lists.advancedFilterConfig={...(lists.advancedFilterConfig||{}),perDb};
+  await saveLists();
+});
+$("#cfgAdvResetDb")?.addEventListener("click",async()=>{
+  const targetKey=$("#cfgAdvDbSelect")?.value||"ALL";
+  if(targetKey==="ALL")return;
+  const perDb={...(lists.advancedFilterConfig?.perDb||{})};
+  delete perDb[targetKey];
+  lists.advancedFilterConfig={...(lists.advancedFilterConfig||{}),perDb};
+  await saveLists();
+  toast("Reset to Global Default");
+});
+
+$("#toggleExcelCols")?.addEventListener("change",function(){
+  excelColsEnabled=this.checked;
+  localStorage.setItem("ak_excel_col_filters",excelColsEnabled?"1":"0");
+  if(!excelColsEnabled)closeColFilterMenu();
+  draw();
+  toast(excelColsEnabled?"Admin column filter buttons shown":"Admin column filter buttons hidden (active sort/filters kept)");
+});
+$("#toggleUserSortFilter")?.addEventListener("change",async function(){
+  lists.userPortalConfig={...(lists.userPortalConfig||{}),showSortFilter:this.checked};
+  if(await saveLists()){
+    toast(this.checked?"Sort & Filter shown in User Portal":"Sort & Filter hidden from User Portal");
+  }
+});
+$("#cfgAdvBarShow")?.addEventListener("change",async function(){
+  lists.advancedFilterConfig={...(lists.advancedFilterConfig||{}),showBar:this.checked};
+  if($("#toggleAdvFilterBtn"))$("#toggleAdvFilterBtn").hidden=!this.checked;
+  if(!this.checked&&$("#advFilterBar"))$("#advFilterBar").hidden=true;
+  await saveLists();
+});
+$("#advPresetScope")?.addEventListener("change",function(){
+  if($("#advPresetDbWrap"))$("#advPresetDbWrap").hidden=this.value!=="SPECIFIC";
+});
+$("#clearAdvPresetFormBtn")?.addEventListener("click",()=>{
+  ["#advPresetName","#pAdvMonthFrom","#pAdvMonthTo","#pAdvDateFrom","#pAdvDateTo","#pAdvYear","#pAdvMedia","#pAdvVis","#pAdvExclude"].forEach(s=>{if($(s))$(s).value=""});
+});
+$("#saveAdvPresetBtn")?.addEventListener("click",async()=>{
+  const name=($("#advPresetName")?.value||"").trim();
+  if(!name){toast("Enter a Preset Name first");return}
+  const scope=$("#advPresetScope")?.value||"ALL";
+  const dbIds=scope==="SPECIFIC"?[...$("#advPresetDbList").querySelectorAll("input:checked")].map(i=>i.value):[];
+  if(scope==="SPECIFIC"&&!dbIds.length){toast("Select at least one target database");return}
+  const criteria={
+    monthFrom:$("#pAdvMonthFrom")?.value||"",
+    monthTo:$("#pAdvMonthTo")?.value||"",
+    dateFrom:$("#pAdvDateFrom")?.value||"",
+    dateTo:$("#pAdvDateTo")?.value||"",
+    year:($("#pAdvYear")?.value||"").trim(),
+    media:$("#pAdvMedia")?.value||"",
+    vis:$("#pAdvVis")?.value||"",
+    exclude:($("#pAdvExclude")?.value||"").trim()
+  };
+  if(!countAdvFilterState(criteria)){toast("Set at least one filter criterion");return}
+  lists.filterPresets=[...(lists.filterPresets||[]),{id:"pr_"+Date.now().toString(36),name,scope,dbIds,criteria}];
+  if(await saveLists()){
+    $("#clearAdvPresetFormBtn")?.click();
+    toast("Filter preset saved");
+  }
+});
+$("#listAdvPresets")?.addEventListener("click",async ev=>{
+  const del=ev.target.closest("[data-del-preset]");
+  const use=ev.target.closest("[data-use-preset]");
+  if(del){
+    lists.filterPresets=(lists.filterPresets||[]).filter(p=>p.id!==del.dataset.delPreset);
+    if(activePresetId===del.dataset.delPreset)activePresetId="";
+    await saveLists();
+    toast("Preset deleted");
+    return;
+  }
+  if(use){
+    const p=(lists.filterPresets||[]).find(x=>x.id===use.dataset.usePreset);
+    if(!p)return;
+    if(p.scope==="SPECIFIC"&&Array.isArray(p.dbIds)&&p.dbIds.length&&!p.dbIds.includes(activeDatabaseId)){
+      await switchDatabase(p.dbIds[0]);
+    }
+    view("F");
+    activePresetId="";
+    applyAdvPresetById(p.id);
+    toast(`Applied preset: ${p.name}`);
+  }
+});
+$("#settExpandAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=true});
+});
+$("#settCollapseAll")?.addEventListener("click",()=>{
+  document.querySelectorAll("#vS details[data-sett-id]").forEach(d=>{d.open=false});
+});
+
+renderAdvSettingsUi();
+
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(),c=$("#cat").value,s=$("#stt").value,b=$("#buy").value,m=$("#fMonth").value,dt=$("#fDate").value;
-  const dynVals={};let activeCount=[q,c,s,b,m,dt].filter(Boolean).length;
+  const adv=getAdvFilterState();
+  const advCount=countAdvFilterState(adv);
+  const colFiltCount=(colFiltersByDb.get(activeDatabaseId)?.size||0)+(colSortByDb.get(activeDatabaseId)?1:0);
+  const dynVals={};let activeCount=[q,c,s,b,m,dt].filter(Boolean).length+advCount+colFiltCount;
   const dynFields=[
     ...lists.customFields.map(field=>({...field,kind:"customField"})),
     ...orderedColumns(lists.fabricColumns||[]).filter(field=>field.archived!==true&&!["ref","date","devStatus"].includes(field.id)).map(field=>({...field,kind:"fabricColumn"}))
@@ -2619,6 +3314,7 @@ function filtered(){
   $("#qClr").style.display=q?"block":"none";
   $("#rstFilter").hidden=!activeCount;
   $("#mobFilterCount").textContent=activeCount?`(${activeCount})`:"";
+  if($("#advFiltCount"))$("#advFiltCount").textContent=advCount?`(${advCount})`:"";
   [["#q",q],["#cat",c],["#stt",s],["#buy",b],["#fMonth",m],["#fDate",dt]].forEach(([selector,value])=>$(selector)?.classList.toggle("filter-active",!!value));
   $("#dynFilters").querySelectorAll("[data-dyn-filter]").forEach(input=>input.classList.toggle("filter-active",!!input.value.trim()));
 
@@ -2631,6 +3327,7 @@ function filtered(){
     if(dt&&iso!==dt)return false;
     if(b==="__PUBLIC__"){if((r.visibility||"PUBLIC")!=="PUBLIC")return false}
     else if(b&&!((r.visibility==="SPECIFIC"&&r.authorizedBuyer===b)||r.buyer===b))return false;
+    if(!matchesAdvancedFilters(r,activeDatabase(),adv))return false;
     for(const [fieldId,filter] of Object.entries(dynVals)){
       const field=dynFields.find(item=>item.id===fieldId);
       const fieldValue=field?getRecordColumnValue(r,field):(r.customValues?.[fieldId]||"");
@@ -2749,11 +3446,14 @@ async function getPdfPageImages(im,maxPages=4){
 }
 
 function draw(){
+  applyAdvFieldVisibility();
+  renderAdvPresetChips();
   if(activeDatabaseId!=="fabric"){
     renderGenericDatabase();
     return;
   }
-  const rows=filtered(),n=Math.max(1,Math.ceil(rows.length/PER));page=Math.min(page,n-1);
+  const rows=applyExcelColFiltersAndSort(filtered(),FABRIC_EXCEL_COLS);
+  const n=Math.max(1,Math.ceil(rows.length/PER));page=Math.min(page,n-1);
   const start=page*PER,slice=rows.slice(start,start+PER);
   $("#cnt").textContent=`${rows.length} record${rows.length===1?"":"s"}`;
   $("#pg").textContent=`${page+1} / ${n}`;
@@ -2764,7 +3464,7 @@ function draw(){
   $("#sPriv").textContent=all.filter(r=>r.visibility==="SPECIFIC").length;
   $("#sDone").textContent=all.filter(r=>/complet|approv/i.test(r.devStatus||"")).length;
 
-  const headRow=`<thead><tr><th>Swatch &amp; Code</th><th>Style / Batch</th><th>Type &amp; Composition</th><th>GSM / Gauge &amp; Dia</th><th>Shrinkage (L&times;W&times;S)</th><th>Access / Buyer</th><th>Status</th><th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
+  const headRow=`<thead><tr>${FABRIC_EXCEL_COLS.map(c=>renderExcelTh(c)).join("")}<th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
   if(!slice.length){
     $("#tbl").innerHTML=headRow+`<tbody><tr><td colspan="8" class="empty-td"><div class="empty-state"><i class="ti ti-database-off"></i>No fabric development records match the current filters.</div></td></tr></tbody>`;
     return;
@@ -2992,18 +3692,30 @@ function renderGenericDatabase(){
   renderFilterFields();
   const q=$("#q")?.value.trim().toLowerCase()||"";
   const filters=activeColumnFilters();
+  const adv=getAdvFilterState();
+  const advCount=countAdvFilterState(adv);
+  const colFiltCount=(colFiltersByDb.get(activeDatabaseId)?.size||0)+(colSortByDb.get(activeDatabaseId)?1:0);
   syncFilterIndicators(filters);
-  const rows=genericRecords.filter(r=>{
+  if($("#advFiltCount"))$("#advFiltCount").textContent=advCount?`(${advCount})`:"";
+  if(advCount||colFiltCount){
+    $("#rstFilter").hidden=false;
+    const totalActive=filters.length+(q?1:0)+advCount+colFiltCount;
+    $("#mobFilterCount").textContent=totalActive?`(${totalActive})`:"";
+  }
+  const visibleCols=cols.slice(0,7);
+  const genericExcelCols=visibleCols.map(c=>({key:"g_"+c.id,label:c.label,widthStyle:columnWidthStyle(c),get:r=>String(r.values?.[c.id]||"")}));
+  const baseRows=genericRecords.filter(r=>{
     if(q&&!recordSearchText(r).includes(q))return false;
+    if(!matchesAdvancedFilters(r,dbDef,adv))return false;
     return filters.every(({def,value})=>matchesColumnFilter(getRecordColumnValue(r,def),value,def.filterDropdown));
   });
+  const rows=applyExcelColFiltersAndSort(baseRows,genericExcelCols);
   $("#cnt").textContent=`${rows.length} record${rows.length===1?"":"s"}`;
   $("#sTot").textContent=genericRecords.length;
   $("#sPub").textContent=rows.length;
   $("#sPriv").textContent=0;
   $("#sDone").textContent=rows.filter(r=>/complet|approv|done/i.test(JSON.stringify(r.values||{}))).length;
-  const visibleCols=cols.slice(0,7);
-  const head=`<thead><tr><th>Media</th>${visibleCols.map(c=>`<th ${columnWidthStyle(c)}>${e(c.label)}</th>`).join("")}<th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
+  const head=`<thead><tr><th>Media</th>${genericExcelCols.map(c=>renderExcelTh(c,c.widthStyle)).join("")}<th class="noprint col-act" style="text-align:right">Actions</th></tr></thead>`;
   if(!rows.length){
     $("#tbl").innerHTML=head+`<tbody><tr><td colspan="${visibleCols.length+2}" class="empty-td"><div class="empty-state"><i class="ti ti-database-off"></i>No records match the current filters.</div></td></tr></tbody>`;
   }else{
@@ -3069,23 +3781,38 @@ let qTimer=null;
 $("#q").oninput=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{page=0;draw()},220)};
 $("#qClr").onclick=()=>{$("#q").value="";page=0;draw()};
 function syncDatePlaceholders(){
-  ["#fMonth","#fDate"].forEach(selector=>{const el=$(selector);if(el)el.classList.toggle("is-empty",!el.value)});
+  document.querySelectorAll(".dt-wrap input").forEach(el=>el.classList.toggle("is-empty",!el.value));
 }
 document.querySelectorAll(".dt-wrap input").forEach(input=>{
   input.addEventListener("click",()=>{try{input.showPicker&&input.showPicker()}catch(_){}});
+  input.addEventListener("change",syncDatePlaceholders);
+  input.addEventListener("input",syncDatePlaceholders);
 });
 document.querySelectorAll(".dt-clr").forEach(button=>{
-  button.onclick=ev=>{ev.stopPropagation();const input=$(button.dataset.clr);if(input){input.value="";syncDatePlaceholders();page=0;draw()}};
+  button.onclick=ev=>{
+    ev.stopPropagation();
+    const input=$(button.dataset.clr);
+    if(input){
+      input.value="";
+      syncDatePlaceholders();
+      if(!input.id.startsWith("pAdv")){page=0;draw()}
+    }
+  };
 });
 ["#cat","#stt","#buy","#fMonth","#fDate"].forEach(selector=>$(selector).onchange=()=>{syncDatePlaceholders();page=0;draw()});
 $("#rstFilter").onclick=()=>{
   $("#q").value="";
   $("#cat").value="";$("#stt").value="";$("#buy").value="";$("#fMonth").value="";$("#fDate").value="";
+  clearAdvFilterInputs();
+  colFiltersByDb.delete(activeDatabaseId);
+  colSortByDb.delete(activeDatabaseId);
+  activePresetId="";
   syncDatePlaceholders();
   const values=filterValuesByDatabase.get(activeDatabaseId)||{};
   Object.keys(values).forEach(key=>{values[key]=""});
   filterValuesByDatabase.set(activeDatabaseId,values);
   $("#dynFilters").querySelectorAll("[data-dyn-filter]").forEach(input=>input.value="");
+  renderAdvPresetChips();
   page=0;draw();toast("All filters cleared");
 };
 $("#prev").onclick=()=>{page=Math.max(0,page-1);draw()};
@@ -3520,7 +4247,7 @@ $("#vf").onclick=async()=>{
 $("#vr").onclick=async()=>{
   const btn=$("#vr");btn.disabled=true;toast("Preparing A4 print...");
   try{
-    $("#printPageRule").textContent="@page{size:A4 portrait;margin:8mm}";
+    $("#printPageRule").textContent="@page{size:A4 portrait;margin:6mm}";
     const pages=await buildSpecPages(curRec,{forPrint:true});
     const pm=$("#printMount");pm.innerHTML=pages.join("");
     const allImgs=[...pm.querySelectorAll("img")];
