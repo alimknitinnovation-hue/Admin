@@ -559,6 +559,7 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
       <div class="brand">
         <span class="logo">AK</span>
         <span class="brand-title">ALIM KNIT</span>
+        <span id="offlinePill" class="pill warn" hidden style="font-size:10.5px;padding:2px 7px"><i class="ti ti-wifi-off"></i>Offline</span>
       </div>
       <div class="row" style="gap:6px;flex-wrap:nowrap">
         <button type="button" class="b icon" id="topSearchBtn" title="Search &amp; Filters" aria-label="Search"><i class="ti ti-search"></i></button>
@@ -647,23 +648,23 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
               <button type="button" class="search-clear" id="qClr" aria-label="Clear search"><i class="ti ti-x"></i></button>
             </div>
           </div>
+          <div class="fg-field" id="adminMonthWrap">
+            <label for="fMonth">Month-wise Filter</label>
+            <div class="dt-wrap">
+              <input id="fMonth" type="month" class="is-empty" aria-label="Month-wise Filter">
+              <span class="dt-ph">Month, Year</span>
+              <button type="button" class="dt-clr" data-clr="#fMonth" aria-label="Clear month">&times;</button>
+            </div>
+          </div>
+          <div class="fg-field" id="adminDateWrap">
+            <label for="fDate">Date-wise Filter</label>
+            <div class="dt-wrap">
+              <input id="fDate" type="date" class="is-empty" aria-label="Date-wise Filter">
+              <span class="dt-ph">DD / MM / YYYY</span>
+              <button type="button" class="dt-clr" data-clr="#fDate" aria-label="Clear date">&times;</button>
+            </div>
+          </div>
           <div id="fabricStaticFilters" style="display:contents">
-            <div class="fg-field">
-              <label for="fMonth">Month-wise Filter</label>
-              <div class="dt-wrap">
-                <input id="fMonth" type="month" class="is-empty" aria-label="Month-wise Filter">
-                <span class="dt-ph">Month, Year</span>
-                <button type="button" class="dt-clr" data-clr="#fMonth" aria-label="Clear month">&times;</button>
-              </div>
-            </div>
-            <div class="fg-field">
-              <label for="fDate">Date-wise Filter</label>
-              <div class="dt-wrap">
-                <input id="fDate" type="date" class="is-empty" aria-label="Date-wise Filter">
-                <span class="dt-ph">DD / MM / YYYY</span>
-                <button type="button" class="dt-clr" data-clr="#fDate" aria-label="Clear date">&times;</button>
-              </div>
-            </div>
             <div class="fg-field">
               <label for="cat">Fabric Type</label>
               <select id="cat"></select>
@@ -847,8 +848,24 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
               <span>Admin Table Sort &amp; Filter Buttons</span>
             </label>
             <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleAdminMonthFilter" style="width:auto;min-height:auto">
+              <span>Admin Month Filter</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleAdminDateFilter" style="width:auto;min-height:auto">
+              <span>Admin Date Filter</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
               <input type="checkbox" id="toggleUserSortFilter" style="width:auto;min-height:auto">
-              <span>Show Sort &amp; Filter in User Portal</span>
+              <span>User Sort Order</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleUserMonthFilter" style="width:auto;min-height:auto">
+              <span>User Month Filter</span>
+            </label>
+            <label class="row" style="font-size:12px;font-weight:600;cursor:pointer;gap:6px;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:10px">
+              <input type="checkbox" id="toggleUserDateFilter" style="width:auto;min-height:auto">
+              <span>User Date Filter</span>
             </label>
           </div>
         </div>
@@ -904,6 +921,10 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
                 <div class="row" style="gap:8px;align-items:center">
                   <label for="cfgAdvDbSelect" style="font-size:12px;font-weight:700;margin:0">Show Selected Filters In:</label>
                   <select id="cfgAdvDbSelect" style="min-width:200px;font-size:12px;min-height:34px"></select>
+                </div>
+                <div class="row" id="cfgDateColWrap" style="gap:8px;align-items:center" hidden>
+                  <label for="cfgDateColSelect" style="font-size:12px;font-weight:700;margin:0">Month / Date Filter Column:</label>
+                  <select id="cfgDateColSelect" style="min-width:190px;font-size:12px;min-height:34px"></select>
                 </div>
                 <button type="button" class="b ghost sm" id="cfgAdvResetDb" hidden>Use Global Default</button>
               </div>
@@ -1328,6 +1349,16 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
         <div id="uDbChoices" class="database-access-list"></div>
         <small style="display:block;color:var(--mute);font-size:11.5px;margin-top:5px">“All databases” also includes databases created later.</small>
       </div>
+      <div class="field" style="margin-top:12px">
+        <div class="row sp" style="margin-bottom:7px">
+          <label for="uFiltAll" style="margin:0">Filter &amp; Custom Field Access</label>
+          <label class="row" style="gap:6px;margin:0;font-size:12px;cursor:pointer">
+            <input type="checkbox" id="uFiltAll" style="width:auto;min-height:auto" checked> All filters (Default)
+          </label>
+        </div>
+        <div id="uFiltChoices" class="database-access-list"></div>
+        <small style="display:block;color:var(--mute);font-size:11.5px;margin-top:5px">Control which Month, Date, Sort, or Custom Filters this user can see. Uncheck “All filters” to customize.</small>
+      </div>
       <label class="row" style="cursor:pointer;font-size:13px;font-weight:600;margin-top:8px">
         <input type="checkbox" id="ua" style="width:auto;min-height:auto"> Active (Allow catalog access)
       </label>
@@ -1573,7 +1604,8 @@ let lists={
     {id:"imageLink",label:"IMAGE LINK",filterable:false,type:"text"}
   ],
   advancedFilterConfig:{showBar:true,perDb:{ALL:["monthFrom","monthTo","dateFrom","dateTo"]}},
-  userPortalConfig:{showSortFilter:false},
+  adminPortalConfig:{showMonthFilter:true,showDateFilter:true},
+  userPortalConfig:{showSortFilter:false,showMonthFilter:false,showDateFilter:false},
   filterPresets:[]
 };
 let databases=[{
@@ -1644,7 +1676,15 @@ function fmtShrink(r){
   if(p.length)return `L: ${r.l||"-"} × W: ${r.w||"-"} | S: ${r.sp||"-"}`;
   return r.shrinkage||"—";
 }
-function parseIsoDate(raw){
+const MONTH_MAP={jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12"};
+function inferRecordYear(r){
+  const refM=String(r?.ref||"").match(/[-/](\d{2}|\d{4})$/);
+  if(refM)return refM[1].length===2?("20"+refM[1]):refM[1];
+  const ts=Number(r?.createdAt||r?.updatedAt||0);
+  if(ts>0)return String(new Date(ts).getFullYear());
+  return String(new Date().getFullYear());
+}
+function parseIsoDate(raw,fallbackYear=""){
   const s=String(raw||"").trim();
   if(!s)return"";
   if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
@@ -1654,7 +1694,24 @@ function parseIsoDate(raw){
     let y=dmy[3];if(y.length===2)y="20"+y;
     return `${y}-${m}-${d}`;
   }
-  if(/^\d{1,2}[\/\-][A-Za-z]{3}$/.test(s))return"";
+  const dMonY=s.match(/^(\d{1,2})[\/\- ]([A-Za-z]{3,9})(?:[\/\- ,]+(\d{2,4}))?$/);
+  if(dMonY){
+    const m=MONTH_MAP[dMonY[2].slice(0,3).toLowerCase()];
+    if(m){
+      const d=dMonY[1].padStart(2,"0");
+      let y=dMonY[3]||fallbackYear||String(new Date().getFullYear());
+      if(y.length===2)y="20"+y;
+      return `${y}-${m}-${d}`;
+    }
+  }
+  const monY=s.match(/^([A-Za-z]{3,9})[\/\- ](\d{2,4})$/);
+  if(monY){
+    const m=MONTH_MAP[monY[1].slice(0,3).toLowerCase()];
+    if(m){
+      let y=monY[2];if(y.length===2)y="20"+y;
+      return `${y}-${m}-01`;
+    }
+  }
   const dt=new Date(s);
   if(!isNaN(dt.getTime())){
     const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,"0"),d=String(dt.getDate()).padStart(2,"0");
@@ -1975,6 +2032,7 @@ async function loadLists(){
       if(Array.isArray(x.customFields))lists.customFields=x.customFields;
       if(Array.isArray(x.fabricColumns)&&x.fabricColumns.length)lists.fabricColumns=x.fabricColumns;
       if(x.advancedFilterConfig&&typeof x.advancedFilterConfig==="object")lists.advancedFilterConfig=x.advancedFilterConfig;
+      if(x.adminPortalConfig&&typeof x.adminPortalConfig==="object")lists.adminPortalConfig=x.adminPortalConfig;
       if(x.userPortalConfig&&typeof x.userPortalConfig==="object")lists.userPortalConfig=x.userPortalConfig;
       if(Array.isArray(x.filterPresets))lists.filterPresets=x.filterPresets;
     }
@@ -2136,7 +2194,9 @@ function renderFilterFields(){
   $("#fabricStaticFilters").hidden=true;
   $("#searchLabel").textContent="Search all columns";
   $("#q").placeholder="Search records... (Press /)";
-  $("#filterPanel").classList.toggle("filter-search-only",!defs.length);
+  const hasAdmM=lists.adminPortalConfig?.showMonthFilter!==false;
+  const hasAdmD=lists.adminPortalConfig?.showDateFilter!==false;
+  $("#filterPanel").classList.toggle("filter-search-only",!defs.length&&!hasAdmM&&!hasAdmD);
   if(signature===renderedFilterSignature)return;
   const values=filterValuesByDatabase.get(activeDatabaseId)||{};
   const container=$("#dynFilters");
@@ -3022,15 +3082,30 @@ $("#cfApplyCol").onclick=()=>{
 };
 
 function getRecordIsoDateForDb(r,dbDef){
-  if(!dbDef||dbDef.id==="fabric"||dbDef.builtin)return parseIsoDate(r.date);
+  const dbId=dbDef?.id||"fabric";
+  const fy=inferRecordYear(r);
+  const chosenCol=lists.advancedFilterConfig?.dateColByDb?.[dbId]||"";
+  if(chosenCol==="__createdAt__"){
+    const ts=Number(r.createdAt||0);
+    return ts>0?new Date(ts).toISOString().slice(0,10):"";
+  }
+  if(chosenCol==="__updatedAt__"){
+    const ts=Number(r.updatedAt||0);
+    return ts>0?new Date(ts).toISOString().slice(0,10):"";
+  }
+  if(chosenCol){
+    const raw=(!dbDef||dbDef.id==="fabric"||dbDef.builtin)?(r[chosenCol]??r.customValues?.[chosenCol]):r.values?.[chosenCol];
+    return parseIsoDate(raw,fy);
+  }
+  if(!dbDef||dbDef.id==="fabric"||dbDef.builtin)return parseIsoDate(r.date,fy);
   const cols=dbDef.columns||[];
   for(const col of cols){
     if(col.type==="date"&&r.values?.[col.id]){
-      const iso=parseIsoDate(r.values[col.id]);
+      const iso=parseIsoDate(r.values[col.id],fy);
       if(iso)return iso;
     }
   }
-  if(r.values?.date){const iso=parseIsoDate(r.values.date);if(iso)return iso}
+  if(r.values?.date){const iso=parseIsoDate(r.values.date,fy);if(iso)return iso}
   const ts=Number(r.createdAt||r.updatedAt||0);
   if(ts>0)return new Date(ts).toISOString().slice(0,10);
   return "";
@@ -3155,11 +3230,25 @@ function applyAdvFieldVisibility(){
   if(!showBar&&$("#advFilterBar"))$("#advFilterBar").hidden=true;
 }
 
+function applyPortalFilterToggles(){
+  const showAdmM=lists.adminPortalConfig?.showMonthFilter!==false;
+  const showAdmD=lists.adminPortalConfig?.showDateFilter!==false;
+  if($("#adminMonthWrap"))$("#adminMonthWrap").hidden=!showAdmM;
+  if(!showAdmM&&$("#fMonth")&&$("#fMonth").value){$("#fMonth").value="";syncDatePlaceholders()}
+  if($("#adminDateWrap"))$("#adminDateWrap").hidden=!showAdmD;
+  if(!showAdmD&&$("#fDate")&&$("#fDate").value){$("#fDate").value="";syncDatePlaceholders()}
+}
+
 function renderAdvSettingsUi(){
+  applyPortalFilterToggles();
   const ex=$("#toggleExcelCols");
   if(ex)ex.checked=excelColsEnabled;
+  if($("#toggleAdminMonthFilter"))$("#toggleAdminMonthFilter").checked=lists.adminPortalConfig?.showMonthFilter!==false;
+  if($("#toggleAdminDateFilter"))$("#toggleAdminDateFilter").checked=lists.adminPortalConfig?.showDateFilter!==false;
   const usrSort=$("#toggleUserSortFilter");
   if(usrSort)usrSort.checked=lists.userPortalConfig?.showSortFilter===true;
+  if($("#toggleUserMonthFilter"))$("#toggleUserMonthFilter").checked=lists.userPortalConfig?.showMonthFilter===true;
+  if($("#toggleUserDateFilter"))$("#toggleUserDateFilter").checked=lists.userPortalConfig?.showDateFilter===true;
   const barChk=$("#cfgAdvBarShow");
   if(barChk)barChk.checked=lists.advancedFilterConfig?.showBar!==false;
   const bar=$("#advFilterBar");
@@ -3178,6 +3267,26 @@ function renderAdvSettingsUi(){
     const chkBox=$("#cfgAdvFieldChecks");
     if(chkBox){
       chkBox.innerHTML=ADV_FIELD_DEFS.map(f=>`<label class="row" style="font-size:12px;gap:5px;cursor:pointer;background:#f8fafc;border:1px solid var(--line-strong);padding:5px 10px;border-radius:9px"><input type="checkbox" data-adv-cfg-field="${e(f.key)}" ${enabledSet.has(f.key)?"checked":""} style="width:auto;min-height:auto"><span>${e(f.label)}</span></label>`).join("");
+    }
+    const dcWrap=$("#cfgDateColWrap"),dcSel=$("#cfgDateColSelect");
+    if(dcWrap&&dcSel){
+      if(targetKey==="ALL"){dcWrap.hidden=true}
+      else{
+        dcWrap.hidden=false;
+        const targetDb=databases.find(d=>d.id===targetKey);
+        const colOpts=targetDb?.id==="fabric"||targetDb?.builtin
+          ?[
+              ...orderedColumns(lists.fabricColumns||[]).filter(c=>c.archived!==true).map(c=>({id:c.id,label:c.label,type:c.type})),
+              ...(lists.customFields||[]).map(c=>({id:c.id,label:c.label,type:"custom"}))
+            ]
+          :orderedColumns(targetDb?.columns||[]).filter(c=>c.archived!==true).map(c=>({id:c.id,label:c.label,type:c.type}));
+        const curDc=lists.advancedFilterConfig?.dateColByDb?.[targetKey]||"";
+        dcSel.innerHTML=`<option value="">Auto (Default Date Column)</option>`
+          +colOpts.map(c=>`<option value="${e(c.id)}">${e(c.label)}${c.type==="date"?" (Date)":""}</option>`).join("")
+          +`<option value="__createdAt__">Record Created Date (createdAt)</option>`
+          +`<option value="__updatedAt__">Record Updated Date (updatedAt)</option>`;
+        dcSel.value=[...dcSel.options].some(o=>o.value===curDc)?curDc:"";
+      }
     }
   }
   applyAdvFieldVisibility();
@@ -3212,6 +3321,15 @@ function renderAdvSettingsUi(){
 }
 
 $("#cfgAdvDbSelect")?.addEventListener("change",()=>renderAdvSettingsUi());
+$("#cfgDateColSelect")?.addEventListener("change",async function(){
+  const targetKey=$("#cfgAdvDbSelect")?.value||"";
+  if(!targetKey||targetKey==="ALL")return;
+  const dateColByDb={...(lists.advancedFilterConfig?.dateColByDb||{})};
+  if(this.value)dateColByDb[targetKey]=this.value;
+  else delete dateColByDb[targetKey];
+  lists.advancedFilterConfig={...(lists.advancedFilterConfig||{}),dateColByDb};
+  if(await saveLists())toast("Month / Date target column updated");
+});
 $("#cfgAdvFieldChecks")?.addEventListener("change",async ev=>{
   const chk=ev.target.closest("[data-adv-cfg-field]");
   if(!chk)return;
@@ -3242,8 +3360,26 @@ $("#toggleExcelCols")?.addEventListener("change",function(){
 $("#toggleUserSortFilter")?.addEventListener("change",async function(){
   lists.userPortalConfig={...(lists.userPortalConfig||{}),showSortFilter:this.checked};
   if(await saveLists()){
-    toast(this.checked?"Sort & Filter shown in User Portal":"Sort & Filter hidden from User Portal");
+    toast(this.checked?"Sort Order shown in User Portal":"Sort Order hidden from User Portal");
   }
+});
+$("#toggleAdminMonthFilter")?.addEventListener("change",async function(){
+  lists.adminPortalConfig={...(lists.adminPortalConfig||{}),showMonthFilter:this.checked};
+  applyPortalFilterToggles();
+  if(await saveLists())toast(this.checked?"Admin Month filter shown":"Admin Month filter hidden");
+});
+$("#toggleAdminDateFilter")?.addEventListener("change",async function(){
+  lists.adminPortalConfig={...(lists.adminPortalConfig||{}),showDateFilter:this.checked};
+  applyPortalFilterToggles();
+  if(await saveLists())toast(this.checked?"Admin Date filter shown":"Admin Date filter hidden");
+});
+$("#toggleUserMonthFilter")?.addEventListener("change",async function(){
+  lists.userPortalConfig={...(lists.userPortalConfig||{}),showMonthFilter:this.checked};
+  if(await saveLists())toast(this.checked?"User Month filter shown":"User Month filter hidden");
+});
+$("#toggleUserDateFilter")?.addEventListener("change",async function(){
+  lists.userPortalConfig={...(lists.userPortalConfig||{}),showDateFilter:this.checked};
+  if(await saveLists())toast(this.checked?"User Date filter shown":"User Date filter hidden");
 });
 $("#cfgAdvBarShow")?.addEventListener("change",async function(){
   lists.advancedFilterConfig={...(lists.advancedFilterConfig||{}),showBar:this.checked};
@@ -3334,7 +3470,7 @@ function filtered(){
 
   return all.filter(r=>{
     const typeVal=r.category||r.fabrication||"";
-    const iso=parseIsoDate(r.date);
+    const iso=getRecordIsoDateForDb(r,activeDatabase());
     if(c&&typeVal!==c)return false;
     if(s&&r.devStatus!==s)return false;
     if(m&&!iso.startsWith(m))return false;
@@ -3705,21 +3841,30 @@ function renderGenericDatabase(){
   const cols=genericVisibleColumns();
   renderFilterFields();
   const q=$("#q")?.value.trim().toLowerCase()||"";
+  const m=$("#fMonth")?.value||"",dt=$("#fDate")?.value||"";
   const filters=activeColumnFilters();
   const adv=getAdvFilterState();
   const advCount=countAdvFilterState(adv);
   const colFiltCount=(colFiltersByDb.get(activeDatabaseId)?.size||0)+(colSortByDb.get(activeDatabaseId)?1:0);
   syncFilterIndicators(filters);
+  $("#fMonth")?.classList.toggle("filter-active",!!m);
+  $("#fDate")?.classList.toggle("filter-active",!!dt);
   if($("#advFiltCount"))$("#advFiltCount").textContent=advCount?`(${advCount})`:"";
-  if(advCount||colFiltCount){
+  const extraCount=[m,dt].filter(Boolean).length+advCount+colFiltCount;
+  if(extraCount){
     $("#rstFilter").hidden=false;
-    const totalActive=filters.length+(q?1:0)+advCount+colFiltCount;
+    const totalActive=filters.length+(q?1:0)+extraCount;
     $("#mobFilterCount").textContent=totalActive?`(${totalActive})`:"";
   }
   const visibleCols=cols.slice(0,7);
   const genericExcelCols=visibleCols.map(c=>({key:"g_"+c.id,label:c.label,widthStyle:columnWidthStyle(c),get:r=>String(r.values?.[c.id]||"")}));
   const baseRows=genericRecords.filter(r=>{
     if(q&&!recordSearchText(r).includes(q))return false;
+    if(m||dt){
+      const iso=getRecordIsoDateForDb(r,dbDef);
+      if(m&&!iso.startsWith(m))return false;
+      if(dt&&iso!==dt)return false;
+    }
     if(!matchesAdvancedFilters(r,dbDef,adv))return false;
     return filters.every(({def,value})=>matchesColumnFilter(getRecordColumnValue(r,def),value,def.filterDropdown));
   });
@@ -4944,6 +5089,17 @@ function openF(r){
 
   $("#fEditDate").onchange=()=>{$("#fEditDate").classList.toggle("is-empty",!$("#fEditDate").value)};
   $("#fEditDate").onclick=()=>{try{$("#fEditDate").showPicker&&$("#fEditDate").showPicker()}catch(_){}};
+  const refInp=$("#ff").querySelector('[name="ref"]');
+  if(refInp&&isNew){
+    const checkDupRef=()=>{
+      const val=refInp.value.trim();
+      const dup=val&&all.some(item=>item.id===idOf(val));
+      if(dup)showBoxMsg($("#fm"),`Warning: Development Code "${val}" already exists in database.`,"err");
+      else if($("#fm").textContent.includes("already exists"))$("#fm").style.display="none";
+    };
+    refInp.addEventListener("input",checkDupRef);
+    refInp.addEventListener("blur",checkDupRef);
+  }
   $("#fVis").onchange=()=>{$("#fBuyerWrap").hidden=$("#fVis").value!=="SPECIFIC"};
 
   const applyCroppedSwatch=(file,preview)=>{
@@ -5474,6 +5630,36 @@ function renderUserDatabaseChoices(user){
     previousAll=enabled;
   };
 }
+function renderUserFilterChoices(user){
+  const value=user?.filterAccess;
+  const allFilt=value==null||value==="all"||(Array.isArray(value)&&value.includes("*"));
+  let previousAll=allFilt;
+  const selected=new Set(Array.isArray(value)?value:[]);
+  $("#uFiltAll").checked=allFilt;
+  const filterItems=[
+    {id:"month",label:"Month-wise Filter"},
+    {id:"date",label:"Date-wise Filter"},
+    {id:"sort",label:"Sort Order"},
+    ...orderedColumns(lists.fabricColumns||[]).filter(c=>c.archived!==true&&!["ref","date","devStatus"].includes(c.id)&&c.filterable===true).map(c=>({id:c.id,label:c.label})),
+    ...(lists.customFields||[]).filter(c=>c.filterable===true).map(c=>({id:c.id,label:c.label}))
+  ];
+  $("#uFiltChoices").innerHTML=filterItems.map(item=>{
+    const checked=allFilt||selected.has(item.id);
+    return `<label class="database-access-item">
+      <input type="checkbox" data-user-filter="${e(item.id)}" ${checked?"checked":""} ${allFilt?"disabled":""}>
+      <span>${e(item.label)}</span>
+    </label>`;
+  }).join("");
+  $("#uFiltAll").onchange=()=>{
+    const enabled=$("#uFiltAll").checked;
+    $("#uFiltChoices").querySelectorAll("[data-user-filter]").forEach(input=>{
+      if(enabled)input.checked=true;
+      else if(previousAll)input.checked=false;
+      input.disabled=enabled;
+    });
+    previousAll=enabled;
+  };
+}
 function openU(u){
   editU=u||null;
   $("#ut2").textContent=u?"Edit Staff / Buyer User":"Add Staff / Buyer User";
@@ -5483,6 +5669,7 @@ function openU(u){
   $("#ub").innerHTML=`<option value="">All Access (Internal Staff)</option>`+bOpts.map(b=>`<option value="${e(b)}">${e(b)}</option>`).join("");
   $("#ub").value=u?.assignedBuyer||"";
   renderUserDatabaseChoices(u);
+  renderUserFilterChoices(u);
   $("#ua").checked=u?u.active!==false:true;
   $("#uBlockMessage").value=u?.blockMessage||"";
   $("#rst").hidden=!u;$("#ud").showModal();
@@ -5501,13 +5688,14 @@ $("#uf").onsubmit=async ev=>{
       return;
     }
     const databaseAccess=$("#uDbAll").checked?"all":selectedDatabases;
+    const filterAccess=$("#uFiltAll").checked?"all":[...$("#uFiltChoices").querySelectorAll("[data-user-filter]:checked")].map(input=>input.dataset.userFilter);
     const blockMessage=$("#uBlockMessage").value.trim();
     if(editU){
-      await updateDoc(doc(db,"users",editU.id),{name:$("#un").value.trim(),active:$("#ua").checked,assignedBuyer,databaseAccess,blockMessage});
+      await updateDoc(doc(db,"users",editU.id),{name:$("#un").value.trim(),active:$("#ua").checked,assignedBuyer,databaseAccess,filterAccess,blockMessage});
     }else{
       const c=await createUserWithEmailAndPassword(auth2,$("#ue").value.trim(),$("#up").value);
       await signOut(auth2);
-      await setDoc(doc(db,"users",c.user.uid),{name:$("#un").value.trim(),email:$("#ue").value.trim(),active:$("#ua").checked,assignedBuyer,databaseAccess,blockMessage,createdAt:Date.now(),totalMin:0});
+      await setDoc(doc(db,"users",c.user.uid),{name:$("#un").value.trim(),email:$("#ue").value.trim(),active:$("#ua").checked,assignedBuyer,databaseAccess,filterAccess,blockMessage,createdAt:Date.now(),totalMin:0});
     }
     $("#ud").close();toast("User saved");
   }catch(x){
@@ -5579,6 +5767,11 @@ document.addEventListener("keydown",ev=>{
 });
 
 // PWA Service Worker & Mobile Install Prompt
+const syncOnlineStatus=()=>{if($("#offlinePill"))$("#offlinePill").hidden=navigator.onLine};
+window.addEventListener("online",syncOnlineStatus);
+window.addEventListener("offline",syncOnlineStatus);
+syncOnlineStatus();
+
 if("serviceWorker"in navigator){
   navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
