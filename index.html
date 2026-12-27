@@ -1025,6 +1025,52 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
         </summary>
         <div class="sc" style="max-height:280px"><table id="st"></table></div>
       </details>
+
+      <details class="sett-collapse" data-sett-id="roles">
+        <summary>
+          <span class="sett-sum-l">Roles &amp; RBAC Permissions (v3.0.0)</span>
+          <span style="font-size:11.5px;color:var(--mute)">Server-verified role matrix</span>
+        </summary>
+        <div class="row sp" style="margin-bottom:10px">
+          <div style="font-size:12px;color:var(--mute)">Roles stored in Firestore <code>roles/</code> collection. Enforced by Security Rules v3.</div>
+          <button type="button" class="b sm" id="refreshRolesBtn"><i class="ti ti-refresh"></i>Refresh Roles</button>
+        </div>
+        <div id="rolesMatrixBox" class="settings-grid"></div>
+      </details>
+
+      <details class="sett-collapse" data-sett-id="audit_logs">
+        <summary>
+          <span class="sett-sum-l">Immutable Admin Audit Logs</span>
+          <span style="font-size:11.5px;color:var(--mute)">Append-only security trail</span>
+        </summary>
+        <div class="row sp" style="margin-bottom:10px">
+          <div style="font-size:12px;color:var(--mute)">All Admin CRUD, User, Maintenance &amp; Config actions are recorded in <code>admin_audit_logs/</code> (cannot be edited or deleted).</div>
+          <button type="button" class="b sm" id="refreshAuditBtn"><i class="ti ti-refresh"></i>Refresh Logs</button>
+        </div>
+        <div class="sc" style="max-height:280px"><table id="auditLogTbl"></table></div>
+      </details>
+
+      <details class="sett-collapse" data-sett-id="sys_meta">
+        <summary>
+          <span class="sett-sum-l">System Health, Schema v3.0.0 &amp; Security</span>
+          <span class="pill ok" id="schemaStatusPill">v3.0.0</span>
+        </summary>
+        <div class="settings-grid">
+          <div class="form-box">
+            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">Enterprise Schema &amp; Migration</b>
+            <div id="sysMetaInfo" style="font-size:12px;color:var(--mute);margin:8px 0">Checking <code>system_metadata/schema</code>...</div>
+            <button type="button" class="b primary sm" id="initSchemaBtn"><i class="ti ti-shield-check"></i>Initialize / Verify Schema v3.0.0</button>
+          </div>
+          <div class="form-box">
+            <b style="font-size:12px;text-transform:uppercase;letter-spacing:.04em">Security Posture</b>
+            <div id="secPostureInfo" style="font-size:12px;color:var(--mute);margin:8px 0;line-height:1.6">
+              • Tab-Isolated Session: <b style="color:var(--ok)">Active</b><br>
+              • Idle Auto-Lock: <b style="color:var(--ok)">60 min</b><br>
+              • App Check: <b id="appCheckStateLbl">Standby</b>
+            </div>
+          </div>
+        </div>
+      </details>
     </section>
   </div>
 </div>
@@ -1436,40 +1482,16 @@ dialog.lightbox::backdrop{background:rgba(2,6,23,.85)}
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeAppCheck,ReCaptchaV3Provider,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
-import {initializeAuth,browserSessionPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,limit,startAfter,documentId,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+import {onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword,sendPasswordResetEmail,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {collection,doc,getDocs,getDoc,setDoc,deleteDoc,updateDoc,writeBatch,onSnapshot,query,where,orderBy,limit,startAfter,documentId,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+import {APP_VERSION,SCHEMA_VERSION,ADMINS,APP_CHECK_CFG,appCheck,auth,db,auth2,functions} from "./js/firebase-core.js";
+import {$,e,safeName,idbGet,idbSet,idbPurgeOthers,parseIsoDate,inferRecordYear,formatDisplayDate,gid,getMainSwatch,getAttachedDocs,isPdf,iu,iuFallback,imgSrc,viewUrl,dlUrl} from "./js/utils.js";
+import {DEFAULT_ROLES,logAdminAudit,ensureEnterpriseSchema,loadRolesList,loadAuditLogsList} from "./js/rbac-audit.js";
 
 if(window.pdfjsLib){
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
-
-const cfg={apiKey:"AIzaSyBmTUyAU6G3OADmoBkFLwDg7wXJHIW-SNs",authDomain:"alim-knit-bd-ltd.firebaseapp.com",projectId:"alim-knit-bd-ltd",storageBucket:"alim-knit-bd-ltd.firebasestorage.app",messagingSenderId:"697316766719",appId:"1:697316766719:web:d2fb434b6cab388e89edca"};
-const ADMINS=["fund.sarder@gmail.com","alimknitinnovation@gmail.com"];
-
-// Firebase App Check Configuration (Monitor Mode first; paste Site Key from Firebase Console > App Check)
-const APP_CHECK_CFG={
-  enabled:false,        // Set true after pasting your reCAPTCHA Site Key
-  provider:"v3",        // "v3" (reCAPTCHA v3) or "enterprise" (reCAPTCHA Enterprise)
-  siteKey:""            // Paste Site Key here
-};
-if(location.hostname==="localhost"||location.hostname==="127.0.0.1"){
-  self.FIREBASE_APPCHECK_DEBUG_TOKEN=true;
-}
-const app=initializeApp(cfg);
-let appCheck=null;
-if(APP_CHECK_CFG.enabled&&APP_CHECK_CFG.siteKey){
-  appCheck=initializeAppCheck(app,{
-    provider:APP_CHECK_CFG.provider==="enterprise"
-      ?new ReCaptchaEnterpriseProvider(APP_CHECK_CFG.siteKey)
-      :new ReCaptchaV3Provider(APP_CHECK_CFG.siteKey),
-    isTokenAutoRefreshEnabled:true
-  });
-}
-const auth=initializeAuth(app,{persistence:browserSessionPersistence}),db=getFirestore(app),auth2=initializeAuth(initializeApp(cfg,"sec"),{persistence:browserSessionPersistence});
-const functions=getFunctions(app);
 
 const F=[
   ["ref","FABRIC REF. NO."],["fabrication","FABRICATION"],["composition","COMPOSITION"],["gsm","GSM"],
@@ -1488,9 +1510,6 @@ function fabricColumnActive(id){
   return !col||col.archived!==true;
 }
 
-const $=s=>document.querySelector(s);
-const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const safeName=s=>String(s||"export").replace(/[\\/:*?"<>|]+/g,"_").trim()||"export";
 let modalScrollLocked=false;
 function blockBackgroundScroll(ev){
   if(!document.querySelector("dialog[open]"))return;
@@ -1632,101 +1651,10 @@ const pdfPagesCache=new Map();
 
 // IndexedDB Persistent Catalog Cache (per-user scoped, auto-purges other users on shared devices)
 const IDB_NAME="AK_RD_Cache_v1",IDB_STORE="catalog";
-function openIdb(){
-  return new Promise((res,rej)=>{
-    const req=indexedDB.open(IDB_NAME,1);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IDB_STORE))req.result.createObjectStore(IDB_STORE)};
-    req.onsuccess=()=>res(req.result);
-    req.onerror=()=>rej(req.error);
-  });
-}
-async function idbGet(key){
-  try{
-    const idb=await openIdb();
-    return await new Promise(res=>{
-      const tx=idb.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(key);
-      tx.onsuccess=()=>res(tx.result||null);tx.onerror=()=>res(null);
-    });
-  }catch(_){return null}
-}
-async function idbSet(key,val){
-  try{
-    const idb=await openIdb();
-    await new Promise(res=>{
-      const tx=idb.transaction(IDB_STORE,"readwrite");
-      tx.objectStore(IDB_STORE).put(val,key);
-      tx.oncomplete=()=>res();tx.onerror=()=>res();
-    });
-  }catch(_){}
-}
-async function idbPurgeOthers(keepKey){
-  try{
-    const idb=await openIdb();
-    const tx=idb.transaction(IDB_STORE,"readwrite");
-    const st=tx.objectStore(IDB_STORE);
-    const keysReq=st.getAllKeys();
-    keysReq.onsuccess=()=>{
-      (keysReq.result||[]).forEach(k=>{if(k!==keepKey)st.delete(k)});
-    };
-  }catch(_){}
-}
-
 function fmtShrink(r){
   const p=[r.l,r.w,r.sp].filter(x=>x!==undefined&&x!=="");
   if(p.length)return `L: ${r.l||"-"} × W: ${r.w||"-"} | S: ${r.sp||"-"}`;
   return r.shrinkage||"—";
-}
-const MONTH_MAP={jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12"};
-function inferRecordYear(r){
-  const refM=String(r?.ref||"").match(/[-/](\d{2}|\d{4})$/);
-  if(refM)return refM[1].length===2?("20"+refM[1]):refM[1];
-  const ts=Number(r?.createdAt||r?.updatedAt||0);
-  if(ts>0)return String(new Date(ts).getFullYear());
-  return String(new Date().getFullYear());
-}
-function parseIsoDate(raw,fallbackYear=""){
-  const s=String(raw||"").trim();
-  if(!s)return"";
-  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
-  const dmy=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if(dmy){
-    const d=dmy[1].padStart(2,"0"),m=dmy[2].padStart(2,"0");
-    let y=dmy[3];if(y.length===2)y="20"+y;
-    return `${y}-${m}-${d}`;
-  }
-  const dMonY=s.match(/^(\d{1,2})[\/\- ]([A-Za-z]{3,9})(?:[\/\- ,]+(\d{2,4}))?$/);
-  if(dMonY){
-    const m=MONTH_MAP[dMonY[2].slice(0,3).toLowerCase()];
-    if(m){
-      const d=dMonY[1].padStart(2,"0");
-      let y=dMonY[3]||fallbackYear||String(new Date().getFullYear());
-      if(y.length===2)y="20"+y;
-      return `${y}-${m}-${d}`;
-    }
-  }
-  const monY=s.match(/^([A-Za-z]{3,9})[\/\- ](\d{2,4})$/);
-  if(monY){
-    const m=MONTH_MAP[monY[1].slice(0,3).toLowerCase()];
-    if(m){
-      let y=monY[2];if(y.length===2)y="20"+y;
-      return `${y}-${m}-01`;
-    }
-  }
-  const dt=new Date(s);
-  if(!isNaN(dt.getTime())){
-    const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,"0"),d=String(dt.getDate()).padStart(2,"0");
-    return `${y}-${m}-${d}`;
-  }
-  return"";
-}
-function formatDisplayDate(raw){
-  const s=String(raw||"").trim();
-  if(!s)return"";
-  const iso=parseIsoDate(s);
-  if(!iso)return s;
-  const d=new Date(iso+"T00:00:00");
-  if(isNaN(d.getTime()))return s;
-  return d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
 }
 function statusClass(s){
   const v=(s||"").toLowerCase();
@@ -1895,6 +1823,8 @@ onAuthStateChanged(auth,async u=>{
     started=true;
     await idbPurgeOthers("fabrics_"+u.uid);
     await Promise.all([loadFabrics(),loadDrive(),loadDatabaseRegistry()]);
+    ensureEnterpriseSchema().then(r=>renderEnterprisePanel(r));
+    resetAdminIdleTimer();
     checkMonthlyAutoBackup();
     renderNotifications();
     if(unsubMeta){unsubMeta();unsubMeta=null}
@@ -1924,6 +1854,7 @@ const view=v=>{
   if(v==="S"){
     loadDriveBackups(false);
     if(!usersLoadedAt||Date.now()-usersLoadedAt>60000)loadUsersAndSessions();
+    renderEnterprisePanel();
   }
 };
 $("#tabF").onclick=()=>view("F");$("#tabS").onclick=()=>view("S");view("F");
@@ -3492,52 +3423,6 @@ function filtered(){
   });
 }
 
-// Strict Separation: Top Main Swatch vs Bottom Attached Documents
-const gid=l=>{
-  const s=String(l||"").trim();
-  if(!s||/^data:/i.test(s)||/\/folders\//i.test(s))return"";
-  const m=s.match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})|^([\w-]{20,})$/);
-  return m?(m[1]||m[2]||m[3]):"";
-};
-const getMainSwatch=r=>{
-  if(r.swatchImage&&(r.swatchImage.id||r.swatchImage.dataUrl)){
-    return{id:gid(r.swatchImage.id)||r.swatchImage.id||"",dataUrl:r.swatchImage.dataUrl||"",name:r.swatchImage.name||"Main Swatch",mime:r.swatchImage.mime||"image/jpeg"};
-  }
-  if(r.uploadedImage&&/^data:image\//i.test(r.uploadedImage)){
-    return{id:"",dataUrl:r.uploadedImage,name:"Main Swatch",mime:"image/jpeg"};
-  }
-  return null;
-};
-const getAttachedDocs=r=>{
-  const out=[];
-  if(Array.isArray(r.images)&&r.images.length){
-    r.images.forEach((x,i)=>{
-      if(x.dataUrl&&/^data:(image\/|application\/pdf)/i.test(x.dataUrl)){
-        out.push({id:"",dataUrl:x.dataUrl,name:x.name||"Document "+(out.length+1),mime:x.mime||""});
-      }else{
-        const id=gid(x.id)||x.id;
-        if(id&&!/^data:/i.test(id))out.push({id,dataUrl:"",name:x.name||"Document "+(i+1),mime:x.mime||""});
-      }
-    });
-  }else if(r.imageLink){
-    String(r.imageLink).split(/[,\s]+/).map(gid).filter(Boolean).forEach((id,i)=>{
-      out.push({id,dataUrl:"",name:"Document "+(i+1),mime:""});
-    });
-  }
-  if(Array.isArray(r.attachedDocs)&&r.attachedDocs.length){
-    r.attachedDocs.forEach((d,i)=>{
-      if(d.dataUrl)out.push({id:"",dataUrl:d.dataUrl,name:d.name||"Document "+(i+1),mime:d.type||""});
-    });
-  }
-  return out;
-};
-const isPdf=im=>!!im&&(im.mime==="application/pdf"||/^data:application\/pdf/i.test(im.dataUrl||"")||/\.pdf(\?|$)/i.test(im.name||""));
-const iu=(id,w)=>`https://lh3.googleusercontent.com/d/${id}=w${w}`;
-const iuFallback=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
-const imgSrc=(im,w)=>im.dataUrl?im.dataUrl:(isPdf(im)?iuFallback(im.id,w):iu(im.id,w));
-const viewUrl=im=>im.dataUrl?im.dataUrl:`https://drive.google.com/file/d/${im.id}/view?usp=sharing`;
-const dlUrl=im=>im.dataUrl?im.dataUrl:`https://drive.usercontent.google.com/download?id=${im.id}&export=download`;
-
 window.__imgErr=(el,id,w)=>{
   if(!el.dataset.fb&&id){el.dataset.fb="1";el.src=iuFallback(id,w)}
   else{
@@ -3825,6 +3710,7 @@ $("#genericRecordForm").onsubmit=async ev=>{
     saved=true;
     $("#genericRecordDlg").close();
     requestAnimationFrame(()=>toast("Record saved"));
+    void logAdminAudit("RECORD_SAVE",`${dbDef.id}/${docId}`,"Saved generic database record");
     const cleanupResults=await Promise.all(oldDriveIds.map(trashDriveFile));
     if(cleanupResults.some(ok=>!ok))requestAnimationFrame(()=>toast("Record saved, but some old Drive files could not be moved to Trash."));
     await loadGenericDatabase();
@@ -3897,7 +3783,7 @@ $("#tbl").addEventListener("click",async ev=>{
   if(edit){openGenericRecord(genericRecords.find(r=>r.id===edit.dataset.genericEdit));return}
   if(del&&confirm("Delete this record permanently?")){
     const dbDef=activeDatabase();
-    try{await deleteDoc(doc(db,"databases",dbDef.id,"records",del.dataset.genericDel));await loadGenericDatabase();toast("Record deleted")}
+    try{await deleteDoc(doc(db,"databases",dbDef.id,"records",del.dataset.genericDel));await loadGenericDatabase();void logAdminAudit("RECORD_DELETE",`${dbDef.id}/${del.dataset.genericDel}`,"Deleted generic record");toast("Record deleted")}
     catch(x){toast("Record delete failed: "+x.message)}
   }
 });
@@ -3986,6 +3872,7 @@ $("#tbl").onclick=async ev=>{
       await deleteDoc(doc(db,"fabrics",b.dataset.del));
       all=all.filter(r=>r.id!==b.dataset.del);
       await bumpCatalogMeta(b.dataset.del);
+      void logAdminAudit("FABRIC_DELETE",b.dataset.del,"Deleted fabric record");
       draw();toast("Fabric deleted");
     }catch(x){toast("Delete failed: "+x.message)}
   }
@@ -4542,6 +4429,7 @@ $("#dSave").onclick=async()=>{
   await setDoc(doc(db,"config","drive"),drv);
   showBoxMsg($("#dMsg"),"Drive settings saved to database.","ok");
   toast("Drive settings saved");
+  void logAdminAudit("DRIVE_CONFIG_SAVE","config/drive","Updated Google Drive upload settings");
 };
 $("#dTest").onclick=async()=>{
   const u=$("#dUrl").value.trim(),sec=$("#dSec").value.trim(),dm=$("#dMsg");
@@ -5698,6 +5586,7 @@ $("#uf").onsubmit=async ev=>{
       await setDoc(doc(db,"users",c.user.uid),{name:$("#un").value.trim(),email:$("#ue").value.trim(),active:$("#ua").checked,assignedBuyer,databaseAccess,filterAccess,blockMessage,createdAt:Date.now(),totalMin:0});
     }
     $("#ud").close();toast("User saved");
+    void logAdminAudit(editU?"USER_UPDATE":"USER_CREATE",$("#ue").value.trim(),`Active: ${$("#ua").checked}`);
   }catch(x){
     toast(x.code==="auth/email-already-in-use"?"That email already has an account.":x.message);
   }finally{btn.disabled=false}
@@ -5767,6 +5656,67 @@ document.addEventListener("keydown",ev=>{
 });
 
 // PWA Service Worker & Mobile Install Prompt
+// ==================== v3.0.0 ENTERPRISE RBAC, AUDIT VIEWER & IDLE GUARD ====================
+let adminIdleTimer=null;
+function resetAdminIdleTimer(){
+  clearTimeout(adminIdleTimer);
+  if(!auth.currentUser)return;
+  adminIdleTimer=setTimeout(()=>{
+    toast("Admin session locked after 60 minutes of inactivity.");
+    void signOut(auth);
+  },60*60*1000);
+}
+["click","keydown","touchstart"].forEach(evName=>document.addEventListener(evName,resetAdminIdleTimer,{passive:true}));
+
+async function renderEnterprisePanel(schemaRes=null){
+  if($("#appCheckStateLbl")){
+    $("#appCheckStateLbl").textContent=APP_CHECK_CFG.enabled?"Enabled":"Standby (Set Site Key)";
+  }
+  const sysBox=$("#sysMetaInfo");
+  if(sysBox){
+    if(schemaRes&&schemaRes.data){
+      sysBox.innerHTML=`Schema: <b>v${e(schemaRes.data.schemaVersion||SCHEMA_VERSION)}</b> &bull; App: <b>v${e(schemaRes.data.appVersion||APP_VERSION)}</b> &bull; Status: <span class="pill ok">${e(schemaRes.data.migrationStatus||"completed")}</span>`;
+    }else{
+      const snap=await getDoc(doc(db,"system_metadata","schema")).catch(()=>null);
+      if(snap&&snap.exists()){
+        const d=snap.data();
+        sysBox.innerHTML=`Schema: <b>v${e(d.schemaVersion||SCHEMA_VERSION)}</b> &bull; App: <b>v${e(d.appVersion||APP_VERSION)}</b> &bull; Status: <span class="pill ok">${e(d.migrationStatus||"completed")}</span>`;
+      }else{
+        sysBox.innerHTML=`Schema v3.0.0 ready to initialize (non-destructive). Click below to seed <code>roles/</code> &amp; <code>system_metadata/schema</code>.`;
+      }
+    }
+  }
+  const roleBox=$("#rolesMatrixBox");
+  if(roleBox){
+    const roles=await loadRolesList();
+    roleBox.innerHTML=roles.map(r=>{
+      const perms=Object.entries(r.permissions||{}).filter(([,v])=>v).map(([k])=>`<span class="pill ok" style="font-size:10px">${e(k)}</span>`).join(" ");
+      return `<div class="form-box"><b>${e(r.name||r.id)}</b><div style="font-size:11.5px;color:var(--mute);margin:4px 0 8px">${e(r.description||"")}</div><div class="row" style="gap:4px;flex-wrap:wrap">${perms||"—"}</div></div>`;
+    }).join("");
+  }
+  const auditTbl=$("#auditLogTbl");
+  if(auditTbl){
+    const logs=await loadAuditLogsList(40);
+    if(logs?.error){
+      auditTbl.innerHTML=`<tbody><tr><td style="padding:12px;color:var(--mute)">Audit logs require Firestore Rules v3 to be published (${e(logs.error)}).</td></tr></tbody>`;
+    }else{
+      auditTbl.innerHTML=`<thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>`
+        +(logs.length?logs.map(l=>`<tr><td class="mono" style="font-size:11px">${fmt(l.timestamp)}</td><td style="font-size:11.5px">${e(l.adminEmail||"—")}</td><td><span class="pill ok">${e(l.action)}</span></td><td class="mono" style="font-size:11px">${e(l.target||"—")}</td><td style="font-size:11.5px">${e(l.details||"—")}</td></tr>`).join("")
+        :`<tr><td colspan="5" style="text-align:center;color:var(--mute);padding:14px">No audit logs recorded yet.</td></tr>`)+`</tbody>`;
+    }
+  }
+}
+$("#refreshRolesBtn")?.addEventListener("click",()=>renderEnterprisePanel());
+$("#refreshAuditBtn")?.addEventListener("click",()=>renderEnterprisePanel());
+$("#initSchemaBtn")?.addEventListener("click",async()=>{
+  const btn=$("#initSchemaBtn");btn.disabled=true;
+  try{
+    const res=await ensureEnterpriseSchema({force:true});
+    if(res.ok){toast("Enterprise Schema v3.0.0 initialized!");await renderEnterprisePanel(res)}
+    else toast("Schema init failed: "+(res.error||"Publish Firestore Rules v3 first."));
+  }finally{btn.disabled=false}
+});
+
 const syncOnlineStatus=()=>{if($("#offlinePill"))$("#offlinePill").hidden=navigator.onLine};
 window.addEventListener("online",syncOnlineStatus);
 window.addEventListener("offline",syncOnlineStatus);
